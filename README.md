@@ -30,8 +30,8 @@
   </tr>
 </table>
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/3JDW6oNuruw?si=8WpSLnRA-tPir8ta" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-<!-- PV를 유튜브 등에 올린 뒤 위 줄을 링크로 바꿉니다. -->
+## PV영상(클릭시 재생)
+[![Video Label](http://img.youtube.com/vi/3JDW6oNuruw/0.jpg)](https://youtu.be/3JDW6oNuruw)
 
 
 ## 게임 소개
