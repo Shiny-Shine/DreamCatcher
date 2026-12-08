@@ -13,16 +13,16 @@
 
 <table>
   <tr>
-    <td><img src="docs/media/screenshot-mode-select.png" alt="모드·난이도 선택 화면"></td>
-    <td><img src="docs/media/screenshot-combat.png" alt="전투 화면"></td>
+    <td width="50%"><img src="docs/media/screenshot-mode-select.png" alt="모드·난이도 선택 화면" width="100%"></td>
+    <td width="50%"><img src="docs/media/screenshot-combat.png" alt="전투 화면" width="100%"></td>
   </tr>
   <tr>
     <td align="center">모드·난이도 선택</td>
     <td align="center">전투</td>
   </tr>
   <tr>
-    <td><img src="docs/media/screenshot-boss.png" alt="보스전 화면"></td>
-    <td><img src="docs/media/screenshot-clear.png" alt="스테이지 클리어 화면"></td>
+    <td width="50%"><img src="docs/media/screenshot-boss.png" alt="보스전 화면" width="100%"></td>
+    <td width="50%"><img src="docs/media/screenshot-clear.png" alt="스테이지 클리어 화면" width="100%"></td>
   </tr>
   <tr>
     <td align="center">보스전 · BIG BROTHER</td>
