@@ -23,6 +23,9 @@
 # Fab asset pack
 /Content/BlockingStarterPack/
 
+# Local reference materials (third-party sounds, raw videos, design sources)
+/자료/
+
 # Precompiled Assets
 SourceArt/**/*.png
 SourceArt/**/*.tga
