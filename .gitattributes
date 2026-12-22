@@ -22,3 +22,7 @@
 # Optional: uncomment if you also want these in LFS
 # *.png  filter=lfs diff=lfs merge=lfs -text
 # *.tga  filter=lfs diff=lfs merge=lfs -text
+
+# Assets already moved to plain Git (temporary per-folder rules during the 2026-12 migration)
+/Content/DreamCatcher/Input/** -filter -diff -merge -text
+/Content/DreamCatcher/Data/** -filter -diff -merge -text
