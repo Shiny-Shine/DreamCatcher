@@ -26,3 +26,6 @@
 # Assets already moved to plain Git (temporary per-folder rules during the 2026-12 migration)
 /Content/DreamCatcher/Input/** -filter -diff -merge -text
 /Content/DreamCatcher/Data/** -filter -diff -merge -text
+/Content/DreamCatcher/Animations/Characters/UEFN_Mannequin/Walk/** -filter -diff -merge -text
+/Content/DreamCatcher/Animations/Characters/UEFN_Mannequin/Run/** -filter -diff -merge -text
+/Content/DreamCatcher/Animations/Characters/UEFN_Mannequin/Jump/** -filter -diff -merge -text
