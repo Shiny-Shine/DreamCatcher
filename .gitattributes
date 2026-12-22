@@ -32,3 +32,5 @@
 /Content/DreamCatcher/Animations/** -filter -diff -merge -text
 /Content/DreamCatcher/Textures/Characters/Echo/** -filter -diff -merge -text
 /Content/DreamCatcher/Textures/Characters/** -filter -diff -merge -text
+/Content/DreamCatcher/Textures/** -filter -diff -merge -text
+/Content/DreamCatcher/Textures/Combat/Flipbooks/SmokeSwirl_3_Flipbook_CHANNELPACK.uasset filter=lfs diff=lfs merge=lfs -text
