@@ -6,7 +6,19 @@ Dream Catcher 프로젝트를 새 PC에서 열고 빌드하기 위한 절차입�
 
 - Windows 64비트용 Unreal Engine 5.8
 - Rider 또는 Visual Studio 기반 Unreal C++ 개발 환경
-- Git LFS
+- Git LFS (팀 에셋 저장소와 아래 텍스처 1개, 2026년 12월 이전 커밋에 필요)
+
+## 저장소 받기
+
+프로젝트 에셋은 일반 Git으로 관리합니다. LFS에는 142.6MB인 `SmokeSwirl_3_Flipbook_CHANNELPACK` 텍스처 하나만 남아 있습니다. LFS 월간 한도가 찬 기간에 평소처럼 저장소를 새로 받으면 이 파일에서 오류가 나므로, 다음과 같이 받습니다.
+
+```powershell
+$env:GIT_LFS_SKIP_SMUDGE = '1'
+git clone https://github.com/Shiny-Shine/DreamCatcher.git
+Remove-Item Env:GIT_LFS_SKIP_SMUDGE
+```
+
+한도가 풀리면 받은 폴더에서 `git lfs pull`을 실행해 이 텍스처를 받습니다. 이미 받아 둔 폴더에서는 평소처럼 Pull하면 됩니다.
 
 ## Blueprint Arrange 설치
 
