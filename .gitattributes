@@ -30,3 +30,4 @@
 /Content/DreamCatcher/Animations/Characters/UEFN_Mannequin/Run/** -filter -diff -merge -text
 /Content/DreamCatcher/Animations/Characters/UEFN_Mannequin/Jump/** -filter -diff -merge -text
 /Content/DreamCatcher/Animations/** -filter -diff -merge -text
+/Content/DreamCatcher/Textures/Characters/Echo/** -filter -diff -merge -text
