@@ -5,8 +5,18 @@ Dream Catcher 프로젝트를 새 PC에서 열고 빌드하기 위한 절차입�
 ## 요구 사항
 
 - Windows 64비트용 Unreal Engine 5.8
-- Rider 또는 Visual Studio 기반 Unreal C++ 개발 환경
+- C++ 빌드 도구 (아래 [C++ 빌드 도구 설치](#c-빌드-도구-설치)). 코드를 바꾸지 않는 디자이너는 저장소에 포함된 DLL을 쓰므로 필요하지 않습니다.
 - Git LFS (팀 에셋 저장소와 아래 텍스처 1개, 2026년 12월 이전 커밋에 필요)
+
+## C++ 빌드 도구 설치
+
+Visual Studio나 Rider가 이미 C++ 게임 개발 구성으로 설치돼 있으면 건너뜁니다. 빌드 도구만 설치하려면 관리자 권한 PowerShell에서 실행합니다.
+
+```powershell
+winget install --id Microsoft.VisualStudio.2022.BuildTools --exact --source winget --override "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.14.44.17.14.x86.x64 --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows11SDK.22621 --add Microsoft.Net.Component.4.8.SDK --add Microsoft.Net.Component.4.6.2.TargetingPack"
+```
+
+Visual Studio 2026 Build Tools(MSVC 14.52, Windows SDK 26100)로도 빌드되는 것을 확인했습니다. 이때 권장 버전보다 최신이라는 경고가 한 줄 나오지만 빌드에는 영향이 없습니다.
 
 ## 저장소 받기
 
@@ -75,6 +85,22 @@ Assert-BlockingPack $project
 2. 필요하면 프로젝트 파일을 갱신합니다.
 3. C++ 프로젝트를 빌드합니다.
 4. Unreal Editor에서 프로젝트를 실행합니다.
+
+## 자동 검사
+
+에디터를 닫고 프로젝트 폴더에서 실행합니다. 게임 파일과 에셋은 저장하지 않으며, 끝나면 통과·실패 수와 실패한 이유를 보여 줍니다. C++를 바꿨다면 먼저 빌드합니다.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Scripts\run-tests.ps1
+```
+
+일부만 실행하려면 이름 앞부분을 넣습니다.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Scripts\run-tests.ps1 -Filter DreamCatcher.Difficulty
+```
+
+보고서는 `Saved/Automation/Run_<시각>/`에 저장됩니다. 새 검사에서 임시 월드가 필요하면 공통 옵션 `-DCIsolatedTests`를 확인하고, 검사 코드는 `WITH_TESTS`로 감싸 배포판에서 뺍니다.
 
 ## 에디터 스크립트 경로와 진단 자료
 
