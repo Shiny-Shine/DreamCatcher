@@ -309,7 +309,7 @@ if __name__ == '__main__':
             editor_command(PROJECT),
             str(PROJECT / 'DreamCatcher.uproject'), MAP, '-unattended', '-SCCProvider=None',
             '-RenderOffscreen', '-NoSound', '-NoSplash', '-DCSpawnerProximityProbe=' + run,
-            '-ExecutePythonScript=' + str(Path(__file__).resolve()),
+            '-ExecutePythonScript=' + Path(__file__).resolve().as_posix(),
             '-ExecCmds=t.MaxFPS 60,Automation RunTests Project.Maps.PIE', '-TestExit=Automation Test Queue Empty',
             '-ini:Engine:[/Script/Engine.AutomationTestSettings]:PIETestDuration=60',
             '-ReportExportPath=' + str(folder / 'Automation'),

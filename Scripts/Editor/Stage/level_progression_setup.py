@@ -580,7 +580,7 @@ if __name__ == '__main__':
             args = [editor, str(PROJECT / 'DreamCatcher.uproject')]
             # Use the same editor context for all modes: commandlets omit the
             # editor-only light billboard sprite/scale used in the full snapshots.
-            args += [MAPS[1], '-ExecutePythonScript=' + str(Path(__file__).resolve())]
+            args += [MAPS[1], '-ExecutePythonScript=' + Path(__file__).resolve().as_posix()]
             args += ['-unattended', '-NullRHI', '-NoSound', '-NoAutoSave',
                     '-NoSaveConfig', '-SCCProvider=None', '-DCProgressionMode=' + mode, '-DCProgressionRun=' + run + '_' + mode,
                     '-abslog=' + str(ROOT / (run + '_' + mode) / 'Editor.log')]

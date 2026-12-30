@@ -213,7 +213,7 @@ void UDCFrontendIntroScreen::OpenIntro()
 		Sound->SetMediaPlayer(Player);
 		Sound->RegisterComponentWithWorld(GetWorld());
 		Sound->Start();
-		Sound->SetVolumeMultiplier(0.15f); // 기존 볼륨의 15%
+		Sound->SetVolumeMultiplier(IntroVolume);
 	}
 	UE_LOG(LogDreamCatcher, Log, TEXT("[FrontendIntro] Opening PV: %s"), *GetWorld()->GetMapName());
 	if (!Player->OpenSource(IntroMediaSource)) { FailIntro(TEXT("OpenSource rejected PV")); }

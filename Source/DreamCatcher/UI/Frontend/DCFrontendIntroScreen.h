@@ -41,6 +41,9 @@ protected:
 	TObjectPtr<UMediaSource> IntroMediaSource;
 	UPROPERTY(EditDefaultsOnly, Category="Frontend|Intro", meta=(ClampMin="1.0"))
 	float MediaTimeoutSeconds = 15.f;
+	/** Relative to the movie's own volume. The volume settings still apply on top. */
+	UPROPERTY(EditDefaultsOnly, Category="Frontend|Intro", meta=(DisplayName="PV 음량", ClampMin="0.0", ClampMax="1.0"))
+	float IntroVolume = 0.15f;
 
 private:
 	friend class FDCFrontendIntroInputProcessor;
