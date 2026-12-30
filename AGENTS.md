@@ -11,7 +11,7 @@
 | 게임 정체성, 세계관, 아트, 캐릭터, UI 방향 | [게임 기획 방향](docs/design/game-direction.md) |
 | 새 PC 설정, 빌드, 자동 검사 실행 | [개발 환경 설정](docs/development-setup.md) |
 | 에셋과 코드 위치, 런타임 구조 상세 | [개발 인수인계](docs/handoffs/project-transfer-2026-11-20.md) 4·5절 |
-| 가장 최근에 바뀐 내용과 남은 확인 | [2026-12-31 점검 수정 기록](docs/handoffs/project-review-2026-12-31.md) |
+| 가장 최근에 바뀐 내용과 남은 확인 | [2026-12-31 패키지 확인 기록](docs/handoffs/package-check-2026-12-31.md) |
 | Lyra 이식의 기준과 과거 판단 근거 | [GAS·Lyra 명세](docs/specs/gas-lyra-migration.md) |
 | 2026-12-30 이전의 이 문서 전문 | [보관본](docs/history/AGENTS-full-2026-12-30.md) |
 
@@ -58,7 +58,7 @@
 - 자동화 전에는 대상 목록과 기존 변경을 확인합니다. 에디터가 열려 있으면 같은 에셋을 자동으로 저장하지 않습니다. 저장한 뒤에는 새 프로세스에서 다시 불러 값을 확인합니다.
 - 기존 에셋을 덮어쓰거나 지우거나 참조를 대량으로 바꾸려면 정확한 목록을 확인받습니다.
 - 두 사람이 같은 맵이나 주요 블루프린트를 동시에 고치지 않습니다. 작업 전에 담당자를 정합니다.
-- 맵의 NavMeshBoundsVolume은 적이 걷는 구역만 감싸고 움직이는 배경은 넣지 않습니다. RecastNavMesh 액터는 원점(0,0,0)에 두고, 바닥을 바꾸면 Build Paths를 실행한 뒤 저장합니다. 이유는 [정비 기록](docs/handoffs/project-cleanup-2026-12-30.md)에 있습니다.
+- 맵의 NavMeshBoundsVolume은 적이 걷는 구역만 감싸고 움직이는 배경은 넣지 않습니다. RecastNavMesh 액터는 원점(0,0,0)에 두고, 바닥이나 장애물을 바꾸면 Build Paths를 실행한 뒤 저장합니다. Level_2와 Level_3은 게임 중에 길찾기 데이터를 다시 만들지 않으므로(Runtime Generation: Static), 이 순서를 빠뜨리면 적이 새 지형을 알아보지 못합니다. 이유는 [정비 기록](docs/handoffs/project-cleanup-2026-12-30.md)에 있습니다.
 - HARU 메시와 스켈레톤에는 UE에서 추가한 본과 가중치가 있습니다. 예전 FBX로 재임포트하면 사라지므로 [HARU 가중치 기록](docs/handoffs/haru-lyra-weight-transfer-2026-10-17.md)을 먼저 봅니다.
 
 ## 5. 코드 구조
@@ -121,9 +121,9 @@
 - 캐릭터 고유 기술의 효과와 쿨다운
 - 결과 보상, 강화, 해금
 - GASP 이동을 정식 플레이어에 쓸지 여부. 지금은 `Blueprints/Tests/Movement`의 테스트 맵에서만 쓰며, 이 테스트 Experience는 패키징에서 제외했습니다. GASP용 플러그인은 결정 전까지 켜 둡니다.
-- 현재 구조로 만든 Windows 패키지의 실행 확인과 성능 목표
+- 성능 목표. 패키지에서 잰 첫 측정값은 [패키지 확인 기록](docs/handoffs/package-check-2026-12-31.md)에 있습니다.
 
-**알려진 경고:** 레벨 시작 때 CrowdManager 경고, Level_1·Level_3의 NavMesh 재생성 경고, Manny PoseAsset 경고, `B_LyraGameInstance`의 옛 LyraGame 참조 경고가 남아 있습니다. 새로 생긴 경고와 구분합니다.
+**알려진 경고:** 레벨 시작 때 CrowdManager 경고, Manny PoseAsset 경고, `B_LyraGameInstance`의 옛 LyraGame 참조 경고가 남아 있습니다. 새로 생긴 경고와 구분합니다.
 
 ## 8. 빌드와 검사
 
