@@ -1,6 +1,8 @@
 // Native transient fixtures only; never select these in gameplay assets.
 #pragma once
 
+#if WITH_TESTS
+
 #include "AbilitySystem/Abilities/DCGameplayAbility_EnemyRangedAttack.h"
 #include "Tests/DCEnemyGASTestTypes.h"
 #include "DCEnemyAttackTestTypes.generated.h"
@@ -53,3 +55,5 @@ class ADCR10AutoAttackEnemyFixture : public ADCR10AttackEnemyFixture
 public:
 	ADCR10AutoAttackEnemyFixture();
 };
+
+#endif // WITH_TESTS

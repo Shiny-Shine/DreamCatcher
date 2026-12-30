@@ -47,8 +47,8 @@ namespace DCPlayerStatusDesignerTests
 {
 bool Context(FAutomationTestBase& Test)
 {
-	return Test.TestTrue(TEXT("Use a separate unattended editor with -DCPlayerStatusDesignerAutomation"),
-		FApp::IsUnattended() && FParse::Param(FCommandLine::Get(), TEXT("DCPlayerStatusDesignerAutomation")));
+	return Test.TestTrue(TEXT("Use a separate unattended editor with -DCIsolatedTests"),
+		FApp::IsUnattended() && FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")));
 }
 
 template <typename T>

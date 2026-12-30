@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCLyraAIFoundationTestTypes.h"
 
 #include "GameModes/DCLyraGameState.h"
@@ -63,9 +65,9 @@ namespace DCLyraAITests
 {
 bool IsIsolated(FAutomationTestBase& Test)
 {
-	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCR10LyraAIIsolatedAutomation")))
+	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		Test.AddError(TEXT("Use a separate unattended UnrealEditor-Cmd with -DCR10LyraAIIsolatedAutomation; no assets are saved."));
+		Test.AddError(TEXT("Use a separate unattended UnrealEditor-Cmd with -DCIsolatedTests; no assets are saved."));
 		return false;
 	}
 	return true;
@@ -215,3 +217,5 @@ bool FDCLyraAIPickupCooldownTest::RunTest(const FString& Parameters)
 }
 
 #endif
+
+#endif // WITH_TESTS

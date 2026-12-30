@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCEnemyAttackTestTypes.h"
 
 #include "AbilitySystem/Attributes/DCCombatSet.h"
@@ -78,9 +80,9 @@ struct FFixture
 	}
 	bool Start(FAutomationTestBase& Test, bool bAutoAttack = false)
 	{
-		if (!FParse::Param(FCommandLine::Get(), TEXT("DCR10EnemyIsolatedAutomation")))
+		if (!FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 		{
-			Test.AddError(TEXT("Run a separate editor with -DCR10EnemyIsolatedAutomation; no assets are saved."));
+			Test.AddError(TEXT("Run a separate editor with -DCIsolatedTests; no assets are saved."));
 			return false;
 		}
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }
@@ -330,3 +332,5 @@ bool FDCEnemyAutoAttackTest::RunTest(const FString&)
 }
 
 #endif // WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+
+#endif // WITH_TESTS

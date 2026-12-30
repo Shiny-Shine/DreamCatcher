@@ -4,17 +4,68 @@
 
 #include "AbilitySystem/DCAbilitySystemComponent.h"
 #include "Camera/DCPlayerCameraManager.h"
+#include "CommonInputSubsystem.h"
+#include "CommonInputTypeEnum.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SceneComponent.h"
 #include "Character/DreamCatcherCharacter.h"
 #include "GameFramework/Actor.h"
+#include "GenericPlatform/IInputInterface.h"
+#include "HAL/IConsoleManager.h"
+#include "Player/DCLocalPlayer.h"
 #include "Player/DCPlayerState.h"
 #include "AbilitySystem/DCGameplayTags.h"
+#include "Settings/DCSettingsShared.h"
+
+namespace DCPlayerInput
+{
+	static int32 ShouldAlwaysPlayForceFeedback = 0;
+	static FAutoConsoleVariableRef CVarShouldAlwaysPlayForceFeedback(TEXT("LyraPC.ShouldAlwaysPlayForceFeedback"),
+		ShouldAlwaysPlayForceFeedback,
+		TEXT("Should force feedback effects be played, even if the last input device was not a gamepad?"));
+}
 
 ADreamCatcherPlayerController::ADreamCatcherPlayerController(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
 	PlayerCameraManagerClass = ADCPlayerCameraManager::StaticClass();
+}
+
+// Settings and force feedback ported from LyraPlayerController.
+void ADreamCatcherPlayerController::SetPlayer(UPlayer* InPlayer)
+{
+	Super::SetPlayer(InPlayer);
+
+	if (const UDCLocalPlayer* DCLocalPlayer = Cast<UDCLocalPlayer>(InPlayer))
+	{
+		UDCSettingsShared* UserSettings = DCLocalPlayer->GetSharedSettings();
+		UserSettings->OnSettingChanged.AddUObject(this, &ThisClass::OnSettingsChanged);
+
+		OnSettingsChanged(UserSettings);
+	}
+}
+
+void ADreamCatcherPlayerController::OnSettingsChanged(UDCSettingsShared* InSettings)
+{
+	bForceFeedbackEnabled = InSettings->GetForceFeedbackEnabled();
+}
+
+void ADreamCatcherPlayerController::UpdateForceFeedback(IInputInterface* InputInterface, const int32 ControllerId)
+{
+	if (bForceFeedbackEnabled)
+	{
+		if (const UCommonInputSubsystem* CommonInputSubsystem = UCommonInputSubsystem::Get(GetLocalPlayer()))
+		{
+			const ECommonInputType CurrentInputType = CommonInputSubsystem->GetCurrentInputType();
+			if (DCPlayerInput::ShouldAlwaysPlayForceFeedback || CurrentInputType == ECommonInputType::Gamepad || CurrentInputType == ECommonInputType::Touch)
+			{
+				InputInterface->SetForceFeedbackChannelValues(ControllerId, ForceFeedbackValues);
+				return;
+			}
+		}
+	}
+
+	InputInterface->SetForceFeedbackChannelValues(ControllerId, FForceFeedbackValues());
 }
 
 // Camera assist callbacks ported from LyraPlayerController.

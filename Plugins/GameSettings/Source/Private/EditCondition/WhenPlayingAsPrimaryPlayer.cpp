@@ -16,7 +16,7 @@ void FWhenPlayingAsPrimaryPlayer::GatherEditState(const ULocalPlayer* InLocalPla
 {
 	if (!InLocalPlayer->IsPrimaryPlayer())
 	{
-		InOutEditState.Disable(LOCTEXT("OnlyPrimaryPlayerEditable", "Can only be changed by the primary player."));
+		InOutEditState.Disable(LOCTEXT("OnlyPrimaryPlayerEditable", "첫 번째 플레이어만 바꿀 수 있습니다."));
 	}
 }
 

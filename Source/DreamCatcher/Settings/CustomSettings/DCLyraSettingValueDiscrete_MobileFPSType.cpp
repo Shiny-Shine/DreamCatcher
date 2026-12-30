@@ -29,7 +29,7 @@ void UDCLyraSettingValueDiscrete_MobileFPSType::OnInitialized()
 	const int32 FirstFrameRateWithQualityLimit = UserSettings->GetFirstFrameRateWithQualityLimit();
 	if (FirstFrameRateWithQualityLimit > 0)
 	{
-		SetWarningRichText(FText::Format(LOCTEXT("MobileFPSType_Note", "<strong>Note: Changing the framerate setting to {0} or higher might lower your Quality Presets.</>"), MakeLimitString(FirstFrameRateWithQualityLimit)));
+		SetWarningRichText(FText::Format(LOCTEXT("MobileFPSType_Note", "<strong>참고: 프레임을 {0} 이상으로 바꾸면 품질 프리셋이 낮아질 수 있습니다.</>"), MakeLimitString(FirstFrameRateWithQualityLimit)));
 	}
 }
 

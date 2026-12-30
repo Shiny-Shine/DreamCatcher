@@ -15,8 +15,6 @@ UDCAbilitySystemGlobals::UDCAbilitySystemGlobals(const FObjectInitializer& Objec
 
 FGameplayEffectContext* UDCAbilitySystemGlobals::AllocGameplayEffectContext() const
 {
-	UE_LOG(LogTemp, Log, TEXT("[R1-2] Allocating FDCGameplayEffectContext"));
-
 	return new FDCGameplayEffectContext();
 }
 

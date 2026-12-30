@@ -35,9 +35,9 @@ namespace DCInspectorBotPawnDataTests
 {
 bool Authorized(FAutomationTestBase& Test)
 {
-	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCInspectorBotPawnDataTests")))
+	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		Test.AddError(TEXT("Use a separate unattended Editor with -DCInspectorBotPawnDataTests; no assets are saved."));
+		Test.AddError(TEXT("Use a separate unattended Editor with -DCIsolatedTests; no assets are saved."));
 		return false;
 	}
 	return true;

@@ -1,6 +1,8 @@
 // Native unsaved tests. They do not replace the Level 1 copy's actual PIE checks.
 #pragma once
 
+#if WITH_TESTS
+
 #include "GameModes/DCStageRunGameMode.h"
 #include "Stage/DCEncounterController.h"
 #include "Stage/DCStageDirector.h"
@@ -51,3 +53,5 @@ public:
 	int32 EndCalls = 0;
 	bool bWon = false;
 };
+
+#endif // WITH_TESTS

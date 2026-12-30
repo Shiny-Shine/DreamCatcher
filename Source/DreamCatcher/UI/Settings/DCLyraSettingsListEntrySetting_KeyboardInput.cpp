@@ -89,12 +89,14 @@ void UDCLyraSettingsListEntrySetting_KeyboardInput::ChangeBinding(int32 InKeyBin
 			ActionNames += ActionName.ToString() += ", ";
 		}
 
+		ActionNames.RemoveFromEnd(TEXT(", "));
+
 		FFormatNamedArguments Args;
 		Args.Add(TEXT("InKey"), InKey.GetDisplayName());
 		Args.Add(TEXT("ActionNames"), FText::FromString(ActionNames));
 
-		KeyAlreadyBoundWarning->SetWarningText(FText::Format(LOCTEXT("WarningText", "{InKey} is already bound to {ActionNames} are you sure you want to rebind it?"), Args));
-		KeyAlreadyBoundWarning->SetCancelText(FText::Format(LOCTEXT("CancelText", "Press escape to cancel, or press {InKey} again to confirm rebinding."), Args));
+		KeyAlreadyBoundWarning->SetWarningText(FText::Format(LOCTEXT("WarningText", "{InKey} 키는 이미 사용 중입니다({ActionNames}). 이 조작으로 바꿀까요?"), Args));
+		KeyAlreadyBoundWarning->SetCancelText(FText::Format(LOCTEXT("CancelText", "취소하려면 ESC를, 지정하려면 {InKey} 키를 다시 누르세요."), Args));
 
 		if (InKeyBindSlot == 1)
 		{

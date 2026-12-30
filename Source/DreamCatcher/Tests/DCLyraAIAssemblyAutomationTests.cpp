@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCLyraAIAssemblyTestTypes.h"
 
 #include "GameFramework/Character.h"
@@ -85,9 +87,9 @@ namespace DCLyraAIAssemblyTests
 {
 bool StartWorld(FAutomationTestBase& Test, FTestWorldWrapper& Fixture)
 {
-	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCR10LyraAIIsolatedAutomation")))
+	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		Test.AddError(TEXT("Use an isolated unattended editor with -DCR10LyraAIIsolatedAutomation; no assets are saved."));
+		Test.AddError(TEXT("Use an isolated unattended editor with -DCIsolatedTests; no assets are saved."));
 		return false;
 	}
 	if (!Fixture.CreateTestWorld(EWorldType::Game)) { Fixture.ForwardErrorMessages(&Test); return false; }
@@ -266,3 +268,5 @@ bool FDCLyraAIPlayerTeamRelayTest::RunTest(const FString& Parameters)
 }
 
 #endif
+
+#endif // WITH_TESTS

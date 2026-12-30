@@ -190,8 +190,8 @@ TArray<FText> UGameSettingValueDiscreteDynamic::GetDiscreteOptions() const
 
 UGameSettingValueDiscreteDynamic_Bool::UGameSettingValueDiscreteDynamic_Bool()
 {
-	AddDynamicOption(TEXT("false"), LOCTEXT("OFF", "OFF"));
-	AddDynamicOption(TEXT("true"), LOCTEXT("ON", "ON"));
+	AddDynamicOption(TEXT("false"), LOCTEXT("OFF", "끔"));
+	AddDynamicOption(TEXT("true"), LOCTEXT("ON", "켬"));
 }
 
 void UGameSettingValueDiscreteDynamic_Bool::SetTrueText(const FText& InText)

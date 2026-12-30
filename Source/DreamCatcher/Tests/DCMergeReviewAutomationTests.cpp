@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCMergeReviewTestTypes.h"
 
 #include "Weapon/DCLyraRangedWeaponInstance.h"
@@ -55,9 +57,9 @@ namespace DCMergeReviewTests
 {
 bool CreateWorld(FAutomationTestBase& Test, FTestWorldWrapper& Fixture)
 {
-	if (!FParse::Param(FCommandLine::Get(), TEXT("DCMergeReviewIsolatedAutomation")))
+	if (!FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		Test.AddError(TEXT("Run in a separate UnrealEditor-Cmd process with -DCMergeReviewIsolatedAutomation."));
+		Test.AddError(TEXT("Run in a separate UnrealEditor-Cmd process with -DCIsolatedTests."));
 		return false;
 	}
 	if (!Fixture.CreateTestWorld(EWorldType::Game))
@@ -220,3 +222,5 @@ bool FDCReviewCartridgeMissTest::RunTest(const FString& Parameters)
 }
 
 #endif // WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+
+#endif // WITH_TESTS

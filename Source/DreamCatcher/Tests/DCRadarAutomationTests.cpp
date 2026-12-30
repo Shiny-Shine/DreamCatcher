@@ -51,10 +51,9 @@ namespace DCRadarTests
 bool Context(FAutomationTestBase& Test)
 {
 	// EditorContext registration and this guard agree: no commandlet-only demand.
-	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCRadarIsolatedAutomation"))
-		|| !FParse::Param(FCommandLine::Get(), TEXT("DCLyraRuntimeDiagnostics")))
+	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		Test.AddError(TEXT("Use a separate unattended editor with -DCRadarIsolatedAutomation -DCLyraRuntimeDiagnostics."));
+		Test.AddError(TEXT("Use a separate unattended editor with -DCIsolatedTests."));
 		return false;
 	}
 	return true;
@@ -135,7 +134,7 @@ struct FFixture
 bool HasActor(const TArray<FDCRadarMarker>& Markers, const AActor* Actor, EDCRadarMarkerKind Kind)
 {
 	return Markers.ContainsByPredicate([Actor, Kind](const FDCRadarMarker& Marker)
-	{ return Marker.Kind == Kind && Marker.ActorPath == Actor->GetPathName(); });
+	{ return Marker.Kind == Kind && Marker.Actor.Get() == Actor; });
 }
 }
 

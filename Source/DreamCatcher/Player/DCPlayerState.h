@@ -14,7 +14,6 @@ class UDCAbilitySet;
 class UDCAbilitySystemComponent;
 class UDCHealthSet;
 class UDCCombatSet;
-class UDCResourceSet;
 class UDCPawnData;
 class FLifetimeProperty;
 struct FDCVerbMessage;
@@ -68,11 +67,6 @@ public:
 	const UDCCombatSet* GetCombatSet() const
 	{
 		return CombatSet;
-	}
-
-	const UDCResourceSet* GetResourceSet() const
-	{
-		return ResourceSet;
 	}
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -136,10 +130,6 @@ private:
 	UPROPERTY()
 	TObjectPtr<const UDCCombatSet> CombatSet;
 
-	// 궁극기 게이지를 관리하는 AttributeSet.
-	UPROPERTY()
-	TObjectPtr<const UDCResourceSet> ResourceSet;
-	
 	UPROPERTY()
 	FOnDCTeamIndexChangedDelegate OnTeamChangedDelegate;
 

@@ -521,7 +521,7 @@ void ADCEnemySpawner::FailSpawner(const TCHAR* Reason)
 	GetWorldTimerManager().ClearTimer(SpawnTimerHandle);
 	GetWorldTimerManager().ClearTimer(ProximityTimerHandle);
 	CleanupOwnedGASNPCs();
-	UE_LOG(LogDreamCatcher, Error, TEXT("[R10-1] Spawner aborted: %s (%s); not reporting cleared."), *GetName(), Reason);
+	UE_LOG(LogDreamCatcher, Error, TEXT("Spawner aborted: %s (%s); not reporting cleared."), *GetName(), Reason);
 	OnSpawnerFailed.Broadcast(this);
 }
 

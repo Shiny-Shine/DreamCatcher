@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCStageUITestTypes.h"
 #include "UI/Stage/DCStageUIComponent.h"
 #include "UI/Stage/DCMissionClearWidget.h"
@@ -28,6 +30,8 @@ ADCR13StageModeFixture::ADCR13StageModeFixture()
 struct FDCStageUITestAccess
 {
 	static void Block(UDCStageUIComponent* UI, bool bBlock) { UI->SetMenuInputBlocked(bBlock); }
+	static void Pause(UDCStageUIComponent* UI, bool bPause) { UI->SetMenuPaused(bPause); }
+	static void FailTravel(ADCStageRunGameMode* Mode) { Mode->HandleStageTravelFailure(Mode->GetWorld(), ETravelFailure::LoadMapFailure, TEXT("Fixture failure")); }
 	static UMediaPlayer* SeedMovie(UDCMissionClearWidget* Widget)
 	{
 		Widget->Player = NewObject<UMediaPlayer>(Widget);
@@ -63,9 +67,9 @@ struct FFixture
 	ADCR13StageModeFixture* Mode = nullptr;
 	bool Start(FAutomationTestBase& Test)
 	{
-		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCR13UIIsolatedAutomation")))
+		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 		{
-			Test.AddError(TEXT("Use a separate unattended editor with -DCR13UIIsolatedAutomation -DCLyraRuntimeDiagnostics.")); return false;
+			Test.AddError(TEXT("Use a separate unattended editor with -DCIsolatedTests.")); return false;
 		}
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }
 		World.GetTestWorld()->GetWorldSettings()->DefaultGameMode = ADCR13StageModeFixture::StaticClass();
@@ -126,6 +130,54 @@ bool FDCStageUIInputLifetimeTest::RunTest(const FString&)
 	AddInfo(TEXT("Native ownership/request contracts only; real CommonUI menus/settings/focus require the R13 asset PIE."));
 	return !HasAnyErrors();
 }
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCStageUIMenuPauseTest, "DreamCatcher.R13.UI.MenuPausesOnlyAnUnfinishedRun",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FDCStageUIMenuPauseTest::RunTest(const FString&)
+{
+	DCStageUITests::FFixture F; if (!F.Start(*this)) { return false; }
+	UWorld* World = F.World.GetTestWorld();
+	APlayerController* PC = World->SpawnActor<ADCR10TeamPlayerControllerFixture>();
+	if (!TestNotNull(TEXT("PC"), PC)) { return false; }
+	F.Mode->GenericPlayerInitialization(PC);
+	F.Mode->UseExperienceUI(true);
+	UDCStageUIComponent* UI = NewObject<UDCStageUIComponent>(PC);
+	PC->AddInstanceComponent(UI); UI->RegisterComponent();
+	FDCStageUITestAccess::Pause(UI, true); FDCStageUITestAccess::Pause(UI, true);
+	TestTrue(TEXT("An open menu pauses the run"), World->IsPaused());
+	FDCStageUITestAccess::Pause(UI, false);
+	TestFalse(TEXT("Closing the menu resumes the run"), World->IsPaused());
+	FDCStageUITestAccess::Pause(UI, true);
+	TestTrue(TEXT("Leaving from the paused menu is accepted"), UI->ReturnFromMenu());
+	TestFalse(TEXT("Travel is never queued behind a pause"), World->IsPaused());
+	F.World.TickTestWorld(.02f); F.World.TickTestWorld(.02f);
+	TestEqual(TEXT("The queued travel runs"), F.Mode->TravelCalls, 1);
+	FDCStageUITestAccess::Pause(UI, true);
+	TestFalse(TEXT("Results and the clear movie never pause"), World->IsPaused());
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCStageUITravelFailureTest, "DreamCatcher.R13.UI.FailedTravelCanBeRequestedAgain",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FDCStageUITravelFailureTest::RunTest(const FString&)
+{
+	DCStageUITests::FFixture F; if (!F.Start(*this)) { return false; }
+	F.Mode->UseExperienceUI(true);
+	int32 Notifications = 0;
+	F.Mode->OnStageTravelFailed.AddLambda([&Notifications] { ++Notifications; });
+	FDCStageUITestAccess::FailTravel(F.Mode);
+	TestEqual(TEXT("Unrelated failures are ignored"), Notifications, 0);
+	TestTrue(TEXT("Exit requested"), F.Mode->RequestExitStageFromMenu());
+	AddExpectedMessage(TEXT("Could not open"), ELogVerbosity::Warning, EAutomationExpectedMessageFlags::Contains, 1);
+	FDCStageUITestAccess::FailTravel(F.Mode);
+	TestEqual(TEXT("The UI is told once"), Notifications, 1);
+	TestFalse(TEXT("The failed request is released"), F.Mode->IsStageTravelPending());
+	F.World.TickTestWorld(.02f); F.World.TickTestWorld(.02f);
+	TestEqual(TEXT("The failed request never runs later"), F.Mode->TravelCalls, 0);
+	TestTrue(TEXT("The player can try again"), F.Mode->RequestExitStage());
+	return !HasAnyErrors();
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCStageUIMovieLifetimeTest, "DreamCatcher.R13.UI.MissionClearMediaLifetime",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FDCStageUIMovieLifetimeTest::RunTest(const FString&)
@@ -147,3 +199,5 @@ bool FDCStageUIMovieLifetimeTest::RunTest(const FString&)
 	return !HasAnyErrors();
 }
 #endif
+
+#endif // WITH_TESTS

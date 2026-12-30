@@ -1,6 +1,8 @@
 // Native, unsaved R10 fixtures. Never use these classes in production assets.
 #pragma once
 
+#if WITH_TESTS
+
 #include "AI/DCEnemySpawner.h"
 #include "AI/DCGASEnemyCharacter.h"
 #include "AbilitySystem/Abilities/DCLyraGameplayAbility_Death.h"
@@ -96,3 +98,5 @@ public:
 	int32 Clears = 0;
 	int32 Encounters = 0;
 };
+
+#endif // WITH_TESTS

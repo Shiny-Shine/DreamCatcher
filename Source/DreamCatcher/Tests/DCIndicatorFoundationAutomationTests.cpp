@@ -36,11 +36,10 @@ namespace DCIndicatorFoundationTests
 {
 bool CheckContext(FAutomationTestBase& Test)
 {
-	return Test.TestTrue(TEXT("Use a separate unattended DreamCatcher Editor with -DCR5IndicatorIsolatedAutomation, not a commandlet or runtime-subsystem diagnostic session"),
+	return Test.TestTrue(TEXT("Use a separate unattended DreamCatcher Editor with -DCIsolatedTests, not a commandlet"),
 		GIsEditor && !IsRunningCommandlet() && IsInGameThread() && FApp::IsUnattended()
 		&& FString(FApp::GetProjectName()) == TEXT("DreamCatcher")
-		&& FParse::Param(FCommandLine::Get(), TEXT("DCR5IndicatorIsolatedAutomation"))
-		&& !FParse::Param(FCommandLine::Get(), TEXT("DCLyraRuntimeDiagnostics")));
+		&& FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")));
 }
 
 void CheckInterfaceEvent(FAutomationTestBase& Test, const FName Name, bool bConst)

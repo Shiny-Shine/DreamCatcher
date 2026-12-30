@@ -16,26 +16,26 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeGameplaySettings(U
 {
 	UGameSettingCollection* Screen = NewObject<UGameSettingCollection>();
 	Screen->SetDevName(TEXT("GameplayCollection"));
-	Screen->SetDisplayName(LOCTEXT("GameplayCollection_Name", "Gameplay"));
+	Screen->SetDisplayName(LOCTEXT("GameplayCollection_Name", "게임"));
 	Screen->Initialize(InLocalPlayer);
 
 	{
 		UGameSettingCollection* LanguageSubsection = NewObject<UGameSettingCollection>();
 		LanguageSubsection->SetDevName(TEXT("LanguageCollection"));
-		LanguageSubsection->SetDisplayName(LOCTEXT("LanguageCollection_Name", "Language"));
+		LanguageSubsection->SetDisplayName(LOCTEXT("LanguageCollection_Name", "언어"));
 		Screen->AddSetting(LanguageSubsection);
 
 		//----------------------------------------------------------------------------------
 		{
 			UDCLyraSettingValueDiscrete_Language* Setting = NewObject<UDCLyraSettingValueDiscrete_Language>();
 			Setting->SetDevName(TEXT("Language"));
-			Setting->SetDisplayName(LOCTEXT("LanguageSetting_Name", "Language"));
-			Setting->SetDescriptionRichText(LOCTEXT("LanguageSetting_Description", "The language of the game."));
+			Setting->SetDisplayName(LOCTEXT("LanguageSetting_Name", "언어"));
+			Setting->SetDescriptionRichText(LOCTEXT("LanguageSetting_Description", "게임에서 사용할 언어입니다."));
 			
 #if WITH_EDITOR
 			if (GIsEditor)
 			{
-				Setting->SetDescriptionRichText(LOCTEXT("LanguageSetting_WithEditor_Description", "The language of the game.\n\n<text color=\"#ffff00\">WARNING: Language changes will not affect PIE, you'll need to run with -game to test this, or change your PIE language options in the editor preferences.</>"));
+				Setting->SetDescriptionRichText(LOCTEXT("LanguageSetting_WithEditor_Description", "게임에서 사용할 언어입니다.\n\n<text color=\"#ffff00\">주의: 에디터 플레이(PIE)에는 적용되지 않습니다. -game으로 실행하거나 에디터 환경설정의 PIE 언어를 바꿔 확인하세요.</>"));
 			}
 #endif
 			
@@ -49,15 +49,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeGameplaySettings(U
 	{
 		UGameSettingCollection* ReplaySubsection = NewObject<UGameSettingCollection>();
 		ReplaySubsection->SetDevName(TEXT("ReplayCollection"));
-		ReplaySubsection->SetDisplayName(LOCTEXT("ReplayCollection_Name", "Replays"));
+		ReplaySubsection->SetDisplayName(LOCTEXT("ReplayCollection_Name", "리플레이"));
 		Screen->AddSetting(ReplaySubsection);
 
 		//----------------------------------------------------------------------------------
 		{
 			UGameSettingValueDiscreteDynamic_Bool* Setting = NewObject<UGameSettingValueDiscreteDynamic_Bool>();
 			Setting->SetDevName(TEXT("RecordReplay"));
-			Setting->SetDisplayName(LOCTEXT("RecordReplaySetting_Name", "Record Replays"));
-			Setting->SetDescriptionRichText(LOCTEXT("RecordReplaySetting_Description", "Automatically record game replays. Experimental feature, recorded demos may have playback issues."));
+			Setting->SetDisplayName(LOCTEXT("RecordReplaySetting_Name", "리플레이 녹화"));
+			Setting->SetDescriptionRichText(LOCTEXT("RecordReplaySetting_Description", "플레이를 자동으로 녹화합니다. 실험 기능이라 재생에 문제가 있을 수 있습니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(ShouldAutoRecordReplays));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetShouldAutoRecordReplays));
@@ -65,6 +65,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeGameplaySettings(U
 
 			Setting->AddEditCondition(FWhenPlayingAsPrimaryPlayer::Get());
 			Setting->AddEditCondition(FWhenPlatformHasTrait::KillIfMissing(UDCLyraReplaySubsystem::GetPlatformSupportTraitTag(), TEXT("Platform does not support saving replays")));
+			Setting->AddEditCondition(HiddenInThisGame());
 
 			ReplaySubsection->AddSetting(Setting);
 
@@ -75,8 +76,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeGameplaySettings(U
 		{
 			UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 			Setting->SetDevName(TEXT("KeepReplayLimit"));
-			Setting->SetDisplayName(LOCTEXT("KeepReplayLimitSetting_Name", "Keep Replay Limit"));
-			Setting->SetDescriptionRichText(LOCTEXT("KeepReplayLimitSetting_Description", "Number of saved replays to keep, set to 0 for infinite."));
+			Setting->SetDisplayName(LOCTEXT("KeepReplayLimitSetting_Name", "리플레이 보관 개수"));
+			Setting->SetDescriptionRichText(LOCTEXT("KeepReplayLimitSetting_Description", "보관할 리플레이 수입니다. 0이면 제한 없이 보관합니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetNumberOfReplaysToKeep));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetNumberOfReplaysToKeep));
@@ -88,6 +89,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeGameplaySettings(U
 
 			Setting->AddEditCondition(FWhenPlayingAsPrimaryPlayer::Get());
 			Setting->AddEditCondition(FWhenPlatformHasTrait::KillIfMissing(UDCLyraReplaySubsystem::GetPlatformSupportTraitTag(), TEXT("Platform does not support saving replays")));
+			Setting->AddEditCondition(HiddenInThisGame());
 
 			ReplaySubsection->AddSetting(Setting);
 
@@ -99,7 +101,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeGameplaySettings(U
 	{
 		UGameSettingCollection* DLCSubsection = NewObject<UGameSettingCollection>();
 		DLCSubsection->SetDevName(TEXT("DownloadableContentCollection"));
-		DLCSubsection->SetDisplayName(LOCTEXT("DLCCollection_Name", "Downloadable Content"));
+		DLCSubsection->SetDisplayName(LOCTEXT("DLCCollection_Name", "추가 콘텐츠"));
 		Screen->AddSetting(DLCSubsection);
 
 		AddDLCPage(DLCSubsection, InLocalPlayer);

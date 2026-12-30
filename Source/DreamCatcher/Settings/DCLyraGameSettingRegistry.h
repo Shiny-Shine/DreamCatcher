@@ -15,6 +15,7 @@ class UObject;
 // ULyraGameSettingRegistry
 //--------------------------------------
 
+class FGameSettingEditCondition;
 class UGameSettingCollection;
 class UDCLocalPlayer;
 
@@ -62,6 +63,9 @@ protected:
 	UGameSettingCollection* InitializeGamepadSettings(UDCLocalPlayer* InLocalPlayer);
 
 	void AddDLCPage(UGameSettingCollection* Screen, UDCLocalPlayer* InLocalPlayer);
+
+	/** For Lyra options whose feature this game does not have. Remove the condition when the feature is added. */
+	static TSharedRef<FGameSettingEditCondition> HiddenInThisGame();
 
 	UPROPERTY()
 	TObjectPtr<UGameSettingCollection> VideoSettings;

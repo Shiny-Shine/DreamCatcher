@@ -15,31 +15,28 @@ class UDCPawnExtensionComponent;
 
 /** Production Inventory/QuickBar loadout owner. Gameplay remains in Lyra assets. */
 UCLASS()
-class DREAMCATCHER_API ADCRifleIntegrationController : public ADreamCatcherPlayerController
+class DREAMCATCHER_API ADCLoadoutController : public ADreamCatcherPlayerController
 {
 	GENERATED_BODY()
 public:
-	ADCRifleIntegrationController(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
+	ADCLoadoutController(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
 	virtual void PlayerTick(float DeltaTime) override;
 
 	UFUNCTION(BlueprintCallable, Category="Loadout")
-	void EquipIntegrationRifle();
+	void EquipLoadout();
 
 	UFUNCTION(BlueprintCallable, Category="Loadout")
-	void ClearIntegrationRifle();
+	void ClearLoadout();
 
 protected:
 	virtual void OnPossess(APawn* InPawn) override;
 	virtual void OnUnPossess() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
-	UPROPERTY(EditDefaultsOnly, Category="Loadout")
-	TSubclassOf<UDCInventoryItemDefinition> StartingRifle;
-
-	/** Optional second-slot item; the rifle remains the initially active weapon. */
-	UPROPERTY(EditDefaultsOnly, Category="Loadout")
-	TSubclassOf<UDCInventoryItemDefinition> StartingPistol;
+	/** Granted to QuickBar slots in this order; the first item starts equipped. */
+	UPROPERTY(EditDefaultsOnly, Category="Loadout", meta=(DisplayName="시작 장비"))
+	TArray<TSubclassOf<UDCInventoryItemDefinition>> StartingItems;
 
 	/** Optional standalone reticle host; the production Experience supplies its own HUD. */
 	UPROPERTY(EditDefaultsOnly, Category="Loadout|UI")
@@ -63,8 +60,7 @@ private:
 	TWeakObjectPtr<APawn> WeaponReticlePawn;
 	bool bWeaponReticleHostCreationFailed = false;
 	bool bWeaponReticleHostEndingPlay = false;
-	UPROPERTY(Transient) TObjectPtr<UDCInventoryItemInstance> GrantedRifle;
-	UPROPERTY(Transient) TObjectPtr<UDCInventoryItemInstance> GrantedPistol;
+	UPROPERTY(Transient) TArray<TObjectPtr<UDCInventoryItemInstance>> GrantedItems;
 	TWeakObjectPtr<UDCPawnExtensionComponent> BoundPawnExtension;
 	FTimerHandle EquipTimer;
 	int32 RemainingReadinessChecks = 0;

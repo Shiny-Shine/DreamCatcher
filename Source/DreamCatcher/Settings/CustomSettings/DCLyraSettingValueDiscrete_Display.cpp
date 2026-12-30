@@ -87,7 +87,7 @@ TArray<FText> UDCLyraSettingValueDiscrete_Display::GetDiscreteOptions() const
 {
 	TArray<FText> Options;
 
-	static FText UnknownDisplayText = LOCTEXT("UnknownDisplay", "[Unknown]");
+	static FText UnknownDisplayText = LOCTEXT("UnknownDisplay", "[알 수 없음]");
 	if (CurrentDisplayMetrics.MonitorInfo.IsEmpty())
 	{
 		Options.Emplace(UnknownDisplayText);

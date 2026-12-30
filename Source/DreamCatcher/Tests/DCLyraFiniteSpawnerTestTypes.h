@@ -1,6 +1,8 @@
 // Unsaved lifecycle fixtures. Production assets must use the original migrated Pawn/Controller.
 #pragma once
 
+#if WITH_TESTS
+
 #include "AI/DCEnemySpawner.h"
 #include "GameFramework/Pawn.h"
 #include "Tests/DCLyraAIAssemblyTestTypes.h"
@@ -39,3 +41,5 @@ class ADCR10FiniteFailureGameModeFixture : public ADCR10AssemblyGameModeFixture
 public:
 	virtual APawn* SpawnDefaultPawnAtTransform_Implementation(AController* NewPlayer, const FTransform& Transform) override;
 };
+
+#endif // WITH_TESTS

@@ -1,6 +1,8 @@
 // Transient regression fixtures only; never select these in gameplay assets.
 #pragma once
 
+#if WITH_TESTS
+
 #include "Character/DCHeroComponent.h"
 #include "Weapon/DCLyraGameplayAbility_RangedWeapon.h"
 #include "DCMergeReviewTestTypes.generated.h"
@@ -34,3 +36,5 @@ private:
 	TArray<ECollisionChannel> TraceChannels;
 	mutable int32 NextTraceChannel = 0;
 };
+
+#endif // WITH_TESTS

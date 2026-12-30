@@ -68,7 +68,7 @@ void ADCStageRunGameMode::StartPlay()
 	{
 		if (Director.IsValid())
 		{
-			UE_LOG(LogDreamCatcher, Error, TEXT("[R11] Stage map must contain exactly one director."));
+			UE_LOG(LogDreamCatcher, Error, TEXT("Stage map must contain exactly one director."));
 			EndRun(false);
 			return;
 		}
@@ -76,7 +76,7 @@ void ADCStageRunGameMode::StartPlay()
 	}
 	if (!Director.IsValid())
 	{
-		UE_LOG(LogDreamCatcher, Error, TEXT("[R11] Stage director missing."));
+		UE_LOG(LogDreamCatcher, Error, TEXT("Stage director missing."));
 		EndRun(false);
 		return;
 	}
@@ -95,7 +95,7 @@ void ADCStageRunGameMode::GenericPlayerInitialization(AController* NewPlayer)
 		if (PC->PlayerState && PC->PlayerState->IsOnlyASpectator()) { return; }
 		if (RunPlayer.IsValid() && RunPlayer.Get() != PC)
 		{
-			UE_LOG(LogDreamCatcher, Error, TEXT("[R11] Stage run supports one playable controller."));
+			UE_LOG(LogDreamCatcher, Error, TEXT("Stage run supports one playable controller."));
 			EndRun(false);
 			return;
 		}
@@ -114,7 +114,7 @@ void ADCStageRunGameMode::OnStageExperienceReady(const UDCLyraExperienceDefiniti
 		|| PlayerTeamId == EnemyTeamId || !Teams->DoesTeamExist(PlayerTeamId) || !Teams->DoesTeamExist(EnemyTeamId)
 		|| !FMath::IsFinite(PlayerReadyTimeout) || PlayerReadyTimeout <= 0.0f)
 	{
-		UE_LOG(LogDreamCatcher, Error, TEXT("[R11] Invalid team setup or player readiness timeout."));
+		UE_LOG(LogDreamCatcher, Error, TEXT("Invalid team setup or player readiness timeout."));
 		EndRun(false);
 		return;
 	}
@@ -171,7 +171,7 @@ void ADCStageRunGameMode::MaybeStartRun()
 		GetWorldTimerManager().ClearTimer(ReadyTimer);
 		if (Director->GetRunState() != EDCStageRunState::NotStarted)
 		{
-			UE_LOG(LogDreamCatcher, Error, TEXT("[R11] Disable director auto-start in the stage map; GameMode starts after readiness."));
+			UE_LOG(LogDreamCatcher, Error, TEXT("Disable director auto-start in the stage map; GameMode starts after readiness."));
 			Director->FailStage(); EndRun(false); return;
 		}
 		bStartedRun = true;
@@ -180,7 +180,7 @@ void ADCStageRunGameMode::MaybeStartRun()
 	}
 	else if (ReadyDeadline > 0.0 && GetWorld()->GetTimeSeconds() >= ReadyDeadline)
 	{
-		UE_LOG(LogDreamCatcher, Error, TEXT("[R11] Player/stage initialization did not become ready."));
+		UE_LOG(LogDreamCatcher, Error, TEXT("Player/stage initialization did not become ready."));
 		if (Director.IsValid()) { Director->FailStage(); }
 		EndRun(false);
 	}
@@ -345,12 +345,19 @@ void ADCStageRunGameMode::PerformLevelTravel(FName LevelName)
 	UGameplayStatics::OpenLevel(this, LevelName);
 }
 
-void ADCStageRunGameMode::HandleStageTravelFailure(UWorld* World, ETravelFailure::Type, const FString&)
+void ADCStageRunGameMode::HandleStageTravelFailure(UWorld* World, ETravelFailure::Type, const FString& Error)
 {
-	if (World != GetWorld() || bEndingPlay || !bTravelPending || !MissionClearPresentation.IsValid()) { return; }
+	if (World != GetWorld() || bEndingPlay || !bTravelPending) { return; }
+	UE_LOG(LogDreamCatcher, Warning, TEXT("Could not open %s: %s"), *PendingTravel.ToString(), *Error);
 	GetWorldTimerManager().ClearTimer(TravelTimer);
 	bTravelPending = false;
 	PendingTravel = NAME_None;
+	if (!MissionClearPresentation.IsValid())
+	{
+		if (StageWidget) { StageWidget->SetTravelPending(false); }
+		OnStageTravelFailed.Broadcast();
+		return;
+	}
 	MissionClearPresentation->ShowFailure(LOCTEXT("NextLevelFailed", "다음 화면을 열지 못했습니다. 레벨을 다시 시작하거나 모드 선택으로 돌아가 주세요."));
 }
 

@@ -60,7 +60,7 @@ void UDCLyraSettingValueDiscreteDynamic_AudioOutputDevice::OnAudioOutputDevicesO
 		}
 	}
 
-	OptionDisplayTexts[0] = FText::Format(LOCTEXT("DefaultAudioOutputDevice", "Default Output - {0}"), FText::FromString(SystemDefaultDeviceName));
+	OptionDisplayTexts[0] = FText::Format(LOCTEXT("DefaultAudioOutputDevice", "기본 장치 - {0}"), FText::FromString(SystemDefaultDeviceName));
 	SetDefaultValueFromString(TEXT(""));
 	RefreshEditableState();
 

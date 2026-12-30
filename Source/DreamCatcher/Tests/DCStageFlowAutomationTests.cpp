@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCStageFlowTestTypes.h"
 #include "AI/DCEnemySpawner.h"
 #include "UI/Stage/DCMissionClearWidget.h"
@@ -76,9 +78,9 @@ struct FFixture
 	TStrongObjectPtr<UDCR11Observer> Observer { NewObject<UDCR11Observer>() };
 	bool Start(FAutomationTestBase& Test)
 	{
-		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCR11StageIsolatedAutomation")))
+		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 		{
-			Test.AddError(TEXT("Use a separate unattended editor with -DCR11StageIsolatedAutomation; no assets or maps are saved."));
+			Test.AddError(TEXT("Use a separate unattended editor with -DCIsolatedTests; no assets or maps are saved."));
 			return false;
 		}
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }
@@ -314,3 +316,5 @@ bool FDCStageMissionClearRecoveryTest::RunTest(const FString&)
 	return !HasAnyErrors();
 }
 #endif
+
+#endif // WITH_TESTS

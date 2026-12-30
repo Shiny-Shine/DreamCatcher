@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCBossTestTypes.h"
 #include "AI/Boss/DCBossPhaseComponent.h"
 #include "AbilitySystemComponent.h"
@@ -5,6 +7,8 @@
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(DCBossTestTypes)
 
+UDCR12QuickDataFixture::UDCR12QuickDataFixture() { OpeningDelay = .1f; PhaseOneGap = .1f; }
+ADCR12QuickBossFixture::ADCR12QuickBossFixture() { BossData = GetDefault<UDCR12QuickDataFixture>(); }
 UDCR12DataFixture::UDCR12DataFixture() { OpeningDelay = 1000.f; TransitionDuration = .2f; }
 UDCR12LineFixture::UDCR12LineFixture()
 {
@@ -88,9 +92,9 @@ struct FFixture
 	}
 	bool Start(FAutomationTestBase& Test, bool bSpawnBoss = true)
 	{
-		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCR12BossIsolatedAutomation")))
+		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 		{
-			Test.AddError(TEXT("Use a separate unattended editor with -DCR12BossIsolatedAutomation -DCLyraRuntimeDiagnostics.")); return false;
+			Test.AddError(TEXT("Use a separate unattended editor with -DCIsolatedTests.")); return false;
 		}
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }
 		World.GetTestWorld()->GetWorldSettings()->DefaultGameMode = ADCR11ModeFixture::StaticClass();
@@ -227,6 +231,38 @@ bool FDCBossOwnershipTest::RunTest(const FString&)
 	return !HasAnyErrors();
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCBossHiddenPlayerTest, "DreamCatcher.R12.Boss.HiddenPlayerStillFacesGroundStrikes",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FDCBossHiddenPlayerTest::RunTest(const FString&)
+{
+	DCBossTests::FFixture F; if (!F.Start(*this, false)) { return false; }
+	APlayerController* PC = F.Spawn<APlayerController>();
+	if (!TestNotNull(TEXT("Stage player controller"), PC)) { return false; }
+	F.World.GetTestWorld()->GetAuthGameMode<ADCR11ModeFixture>()->GenericPlayerInitialization(PC);
+	PC->Possess(F.Target);
+	AActor* Wall = F.Box(FVector(250, 0, 200), FVector(8, 400, 200));
+	ADCR12QuickBossFixture* Boss = F.Spawn<ADCR12QuickBossFixture>();
+	if (!TestNotNull(TEXT("Boss"), Boss) || !TestTrue(TEXT("Boss GAS ready"), Boss->IsGASReady())) { return false; }
+	TestFalse(TEXT("The line shot is next"), Boss->GetBossPhaseComponent()->IsGroundPatternNext());
+	TestFalse(TEXT("The wall blocks the line shot"), Boss->TryStartRangedAttack(F.Target));
+	F.Advance(.6f);
+	TestEqual(TEXT("The ground strike takes the blocked turn"), F.Health(), 90.f);
+	TestFalse(TEXT("The line shot stays next after a ground strike"), Boss->GetBossPhaseComponent()->IsGroundPatternNext());
+	F.Advance(.8f);
+	TestTrue(TEXT("Hiding never stops the boss"), F.Health() <= 80.f);
+	Wall->Destroy();
+	auto IsLineActive = [Boss]
+	{
+		const FGameplayAbilitySpec* Line = Boss->GetAbilitySystemComponent()->FindAbilitySpecFromClass(UDCR12LineFixture::StaticClass());
+		return Line && Line->IsActive();
+	};
+	bool bLineStarted = false;
+	for (int32 Step = 0; Step < 120 && !bLineStarted; ++Step) { F.Advance(.01f); bLineStarted = IsLineActive(); }
+	TestTrue(TEXT("The line shot returns once the player is visible"), bLineStarted);
+	TestTrue(TEXT("Normal alternation resumes"), Boss->GetBossPhaseComponent()->IsGroundPatternNext());
+	return !HasAnyErrors();
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCBigBrotherFacingTest, "DreamCatcher.R12.Boss.ContinuousFacingAndLockedAttack",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FDCBigBrotherFacingTest::RunTest(const FString&)
@@ -289,3 +325,5 @@ bool FDCBigBrotherOriginTest::RunTest(const FString&)
 }
 
 #endif
+
+#endif // WITH_TESTS

@@ -1,5 +1,7 @@
 #pragma once
 
+#if WITH_TESTS
+
 #include "GameModes/DCFrontendGameMode.h"
 #include "DCFrontendTestTypes.generated.h"
 
@@ -18,3 +20,5 @@ public:
 protected:
 	virtual void PerformStoryTravel(FName Destination) override;
 };
+
+#endif // WITH_TESTS

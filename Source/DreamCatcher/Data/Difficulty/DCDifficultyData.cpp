@@ -5,20 +5,56 @@
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(DCDifficultyData)
 
-bool FDCDifficultyValues::Validate(int32 SMGCapacity, int32 PistolCapacity, FString& OutError) const
+namespace DCDifficultyData
+{
+int32 GetMagazineCapacity(TSubclassOf<UDCInventoryItemDefinition> ItemClass)
+{
+	const UDCInventoryItemDefinition* Definition = ItemClass.GetDefaultObject();
+	const UDCInventoryFragment_SetStats* Stats = Definition ? Cast<UDCInventoryFragment_SetStats>(
+		Definition->FindFragmentByClass(UDCInventoryFragment_SetStats::StaticClass())) : nullptr;
+	return Stats ? Stats->GetItemStatByTag(FGameplayTag::RequestGameplayTag(TEXT("Lyra.ShooterGame.Weapon.MagazineSize"))) : 0;
+}
+}
+
+const FDCDifficultyWeaponValues* FDCDifficultyValues::FindWeapon(TSubclassOf<UDCInventoryItemDefinition> Item) const
+{
+	return Item ? PlayerWeapons.FindByPredicate([Item](const FDCDifficultyWeaponValues& Row) { return Row.Item == Item; }) : nullptr;
+}
+
+bool FDCDifficultyValues::Validate(TConstArrayView<FDCDifficultyWeapon> Weapons, FString& OutError) const
 {
 	OutError.Reset();
-	for (float Damage : { EnemyDamage, BossLineDamage, BossGroundDamage, PlayerSMGDamage, PlayerPistolDamage })
+	for (float Damage : { EnemyDamage, BossLineDamage, BossGroundDamage })
 	{
 		if (!FMath::IsFinite(Damage) || Damage < 0.f)
 		{
 			OutError = TEXT("Damage must be finite and nonnegative."); return false;
 		}
 	}
-	if (SMGCapacity <= 0 || PistolCapacity <= 0 || SMGLoadedAmmo < 0 || SMGLoadedAmmo > SMGCapacity
-		|| PistolLoadedAmmo < 0 || PistolLoadedAmmo > PistolCapacity || SMGSpareAmmo < 0 || PistolSpareAmmo < 0)
+	if (PlayerWeapons.Num() != Weapons.Num())
 	{
-		OutError = TEXT("Loaded ammo must fit the existing magazine; reserve ammo must be nonnegative."); return false;
+		OutError = FString::Printf(TEXT("Expected one row per catalog weapon (%d), found %d."), Weapons.Num(), PlayerWeapons.Num());
+		return false;
+	}
+	for (const FDCDifficultyWeapon& Weapon : Weapons)
+	{
+		// Equal counts plus a match for every distinct catalog weapon also excludes duplicate rows.
+		const FDCDifficultyWeaponValues* Row = FindWeapon(Weapon.Item);
+		if (!Row)
+		{
+			OutError = FString::Printf(TEXT("Missing values for %s."), *GetNameSafe(Weapon.Item.Get())); return false;
+		}
+		if (!FMath::IsFinite(Row->Damage) || Row->Damage < 0.f)
+		{
+			OutError = FString::Printf(TEXT("%s: damage must be finite and nonnegative."), *GetNameSafe(Weapon.Item.Get())); return false;
+		}
+		const int32 Capacity = DCDifficultyData::GetMagazineCapacity(Weapon.Item);
+		if (Capacity <= 0 || Row->LoadedAmmo < 0 || Row->LoadedAmmo > Capacity || Row->SpareAmmo < 0)
+		{
+			OutError = FString::Printf(TEXT("%s: loaded ammo must fit the magazine (%d); reserve ammo must be nonnegative."),
+				*GetNameSafe(Weapon.Item.Get()), Capacity);
+			return false;
+		}
 	}
 	return true;
 }
@@ -37,24 +73,25 @@ const UDCDifficultyPreset* UDCDifficultyCatalog::GetPreset(EDCDifficulty Difficu
 bool UDCDifficultyCatalog::Validate(FString& OutError) const
 {
 	OutError.Reset();
-	if (!Easy || !Normal || !Hard || Easy == Normal || Easy == Hard || Normal == Hard
-		|| !SMGDamageEffect || !PistolDamageEffect || SMGDamageEffect == PistolDamageEffect
-		|| !SMGItem || !PistolItem || SMGItem == PistolItem)
+	if (!Easy || !Normal || !Hard || Easy == Normal || Easy == Hard || Normal == Hard)
 	{
-		OutError = TEXT("Assign three distinct presets and both existing weapon effects/item definitions."); return false;
+		OutError = TEXT("Assign three distinct presets."); return false;
 	}
-	const auto Capacity = [](TSubclassOf<UDCInventoryItemDefinition> ItemClass)
+	if (Weapons.IsEmpty()) { OutError = TEXT("List at least one player weapon."); return false; }
+	TSet<const UClass*> Items, Effects;
+	for (const FDCDifficultyWeapon& Weapon : Weapons)
 	{
-		const UDCInventoryItemDefinition* Definition = ItemClass.GetDefaultObject();
-		const UDCInventoryFragment_SetStats* Stats = Definition ? Cast<UDCInventoryFragment_SetStats>(
-			Definition->FindFragmentByClass(UDCInventoryFragment_SetStats::StaticClass())) : nullptr;
-		return Stats ? Stats->GetItemStatByTag(FGameplayTag::RequestGameplayTag(TEXT("Lyra.ShooterGame.Weapon.MagazineSize"))) : 0;
-	};
-	const int32 SMGCapacity = Capacity(SMGItem);
-	const int32 PistolCapacity = Capacity(PistolItem);
+		bool bDuplicateItem = false, bDuplicateEffect = false;
+		Items.Add(Weapon.Item.Get(), &bDuplicateItem);
+		Effects.Add(Weapon.DamageEffect.Get(), &bDuplicateEffect);
+		if (!Weapon.Item || !Weapon.DamageEffect || bDuplicateItem || bDuplicateEffect)
+		{
+			OutError = TEXT("Every weapon needs its own item definition and damage effect."); return false;
+		}
+	}
 	for (const UDCDifficultyPreset* Preset : { Easy.Get(), Normal.Get(), Hard.Get() })
 	{
-		if (!Preset->Values.Validate(SMGCapacity, PistolCapacity, OutError))
+		if (!Preset->Values.Validate(Weapons, OutError))
 		{
 			OutError = Preset->GetPathName() + TEXT(": ") + OutError; return false;
 		}

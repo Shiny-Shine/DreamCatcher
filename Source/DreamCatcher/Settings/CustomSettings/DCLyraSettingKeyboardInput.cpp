@@ -16,7 +16,7 @@ class ULocalPlayer;
 
 namespace Lyra::ErrorMessages
 {
-	static const FText UnknownMappingName = LOCTEXT("LyraErrors_UnknownMappingName", "Unknown Mapping");
+	static const FText UnknownMappingName = LOCTEXT("LyraErrors_UnknownMappingName", "알 수 없는 조작");
 }
 
 
@@ -95,7 +95,7 @@ void UDCLyraSettingKeyboardInput::OnInitialized()
 		{
 			if (Row->HasAnyMappings())
 			{
-				return FText::Format(LOCTEXT("DynamicDetails_KeyboardInputAction", "Bindings for {0}"), Row->Mappings.begin()->GetDisplayName());
+				return FText::Format(LOCTEXT("DynamicDetails_KeyboardInputAction", "{0}에 지정된 키"), Row->Mappings.begin()->GetDisplayName());
 			}
 		}
 		return FText::GetEmpty();

@@ -72,9 +72,7 @@ public:
 	* Should force feedback effects be played, even if the last input device was not a gamepad?
 	* The default behavior in Lyra is to only play force feedback if the most recent input device was a gamepad.
 	*/
-	// Preserved data only: the original player-controller CVar/consumer is not ported yet.
-	// Binding its CVar metadata now would log an error during settings CDO initialization.
-	UPROPERTY(config, EditAnywhere, Category = Lyra, meta = (EditCondition="false", HideEditConditionToggle))
+	UPROPERTY(config, EditAnywhere, Category = Lyra, meta = (ConsoleVariable = "LyraPC.ShouldAlwaysPlayForceFeedback"))
 	bool bShouldAlwaysPlayForceFeedback = false;
 
 	// Should game logic load cosmetic backgrounds in the editor or skip them for iteration speed?

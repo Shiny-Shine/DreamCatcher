@@ -51,8 +51,8 @@ struct FFixture
 	FTestWorldWrapper World;
 	bool Start(FAutomationTestBase& Test, bool bExperienceWorld = false)
 	{
-		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCArmorIsolatedAutomation")))
-		{ Test.AddError(TEXT("Use an isolated unattended editor with -DCArmorIsolatedAutomation; no assets are saved.")); return false; }
+		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
+		{ Test.AddError(TEXT("Use an isolated unattended editor with -DCIsolatedTests; no assets are saved.")); return false; }
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }
 		// Experience PlayerState PostInitializeComponents requires the real manager;
 		// reuse the already-tested R10 assembly world without selecting any asset.

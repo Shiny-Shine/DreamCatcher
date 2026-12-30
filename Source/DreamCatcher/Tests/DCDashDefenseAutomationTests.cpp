@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCDashDefenseTestTypes.h"
 
 #include "AbilitySystem/DCGameplayTags.h"
@@ -73,9 +75,9 @@ struct FFixture
 
 	bool Start(FAutomationTestBase& Test)
 	{
-		if (!FParse::Param(FCommandLine::Get(), TEXT("DCR9DefenseIsolatedAutomation")))
+		if (!FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 		{
-			Test.AddError(TEXT("Use a separate editor process with -DCR9DefenseIsolatedAutomation; no production assets are changed."));
+			Test.AddError(TEXT("Use a separate editor process with -DCIsolatedTests; no production assets are changed."));
 			return false;
 		}
 		if (!World.CreateTestWorld(EWorldType::Game))
@@ -265,3 +267,5 @@ bool FDCDashDefenseAvatarTest::RunTest(const FString&)
 }
 
 #endif // WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+
+#endif // WITH_TESTS

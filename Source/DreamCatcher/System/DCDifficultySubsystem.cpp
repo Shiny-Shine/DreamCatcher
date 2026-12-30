@@ -3,8 +3,10 @@
 #include "AbilitySystem/Abilities/DCGameplayAbility_BossGroundStrike.h"
 #include "AbilitySystem/Abilities/DCGameplayAbility_BossLineShot.h"
 #include "AI/Boss/DCBossCharacter.h"
+#include "DreamCatcher.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Equipment/DCLyraGameplayAbility_FromEquipment.h"
 #include "GameFramework/Pawn.h"
 #include "GameModes/DCStageRunGameMode.h"
 #include "GameplayEffect.h"
@@ -69,10 +71,11 @@ bool UDCDifficultySubsystem::TryOverrideBaseDamage(const AActor* SourceAvatar, c
 		if (Ability && Ability->IsA<UDCGameplayAbility_BossGroundStrike>()) { OutDamage = ActiveValues.BossGroundDamage; return true; }
 		return false;
 	}
-	const bool bSMG = Spec.Def->GetClass() == ActiveCatalog->SMGDamageEffect.Get();
-	const bool bPistol = Spec.Def->GetClass() == ActiveCatalog->PistolDamageEffect.Get();
+	const UClass* EffectClass = Spec.Def->GetClass();
+	const FDCDifficultyWeapon* Weapon = ActiveCatalog->Weapons.FindByPredicate(
+		[EffectClass](const FDCDifficultyWeapon& Entry) { return Entry.DamageEffect.Get() == EffectClass; });
 	const APawn* Pawn = Cast<APawn>(SourceAvatar);
-	if (Pawn && Pawn->GetController() && Pawn->GetController()->IsA<ADCLyraPlayerBotController>() && (bSMG || bPistol))
+	if (Pawn && Pawn->GetController() && Pawn->GetController()->IsA<ADCLyraPlayerBotController>() && Weapon)
 	{
 		OutDamage = ActiveValues.EnemyDamage; return true;
 	}
@@ -82,8 +85,16 @@ bool UDCDifficultySubsystem::TryOverrideBaseDamage(const AActor* SourceAvatar, c
 	}
 	if (Pawn && Pawn->IsPlayerControlled())
 	{
-		if (bSMG) { OutDamage = ActiveValues.PlayerSMGDamage; return true; }
-		if (bPistol) { OutDamage = ActiveValues.PlayerPistolDamage; return true; }
+		if (const FDCDifficultyWeaponValues* Values = Weapon ? ActiveValues.FindWeapon(Weapon->Item) : nullptr)
+		{
+			OutDamage = Values->Damage; return true;
+		}
+		if (Ability && Ability->IsA<UDCLyraGameplayAbility_FromEquipment>() && !ReportedUnlistedEffects.Contains(EffectClass))
+		{
+			ReportedUnlistedEffects.Add(EffectClass);
+			UE_LOG(LogDreamCatcher, Warning, TEXT("[Difficulty] %s is not in %s Weapons, so this weapon ignores the selected difficulty."),
+				*GetNameSafe(EffectClass), *GetNameSafe(ActiveCatalog.Get()));
+		}
 	}
 	// Preserve unrecognized effects, environmental damage and diagnostic kill effects.
 	return false;
@@ -92,14 +103,13 @@ bool UDCDifficultySubsystem::TryOverrideBaseDamage(const AActor* SourceAvatar, c
 bool UDCDifficultySubsystem::ApplyStartingAmmo(UDCInventoryItemInstance* Item) const
 {
 	if (!Item || !ActiveCatalog) { return false; }
-	const bool bSMG = Item->GetItemDef() == ActiveCatalog->SMGItem;
-	const bool bPistol = Item->GetItemDef() == ActiveCatalog->PistolItem;
-	if (!bSMG && !bPistol) { return true; }
+	const FDCDifficultyWeaponValues* Values = ActiveValues.FindWeapon(Item->GetItemDef());
+	if (!Values) { return true; } // Items without difficulty values keep their own ammo.
 	const FGameplayTag CapacityTag = FGameplayTag::RequestGameplayTag(TEXT("Lyra.ShooterGame.Weapon.MagazineSize"));
 	const FGameplayTag LoadedTag = FGameplayTag::RequestGameplayTag(TEXT("Lyra.ShooterGame.Weapon.MagazineAmmo"));
 	const FGameplayTag SpareTag = FGameplayTag::RequestGameplayTag(TEXT("Lyra.ShooterGame.Weapon.SpareAmmo"));
-	const int32 Loaded = bSMG ? ActiveValues.SMGLoadedAmmo : ActiveValues.PistolLoadedAmmo;
-	const int32 Spare = bSMG ? ActiveValues.SMGSpareAmmo : ActiveValues.PistolSpareAmmo;
+	const int32 Loaded = Values->LoadedAmmo;
+	const int32 Spare = Values->SpareAmmo;
 	if (Loaded < 0 || Loaded > Item->GetStatTagStackCount(CapacityTag) || Spare < 0) { return false; }
 	Item->RemoveStatTagStack(LoadedTag, Item->GetStatTagStackCount(LoadedTag));
 	Item->RemoveStatTagStack(SpareTag, Item->GetStatTagStackCount(SpareTag));

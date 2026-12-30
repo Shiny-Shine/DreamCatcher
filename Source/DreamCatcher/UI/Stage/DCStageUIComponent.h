@@ -29,8 +29,11 @@ private:
 	void LayerChanged(UCommonActivatableWidget* Widget);
 	void SynchronizeInput();
 	void SetMenuInputBlocked(bool bBlock);
+	/** Pauses only an unfinished run: results, the clear movie and level travel need world time. */
+	void SetMenuPaused(bool bPause);
 	void ReleaseInput();
 	void PresentResult();
+	void StageTravelFailed();
 	void CancelUnappliedSettings();
 	UFUNCTION() void StageEnded(ADCStageDirector* Director, bool bSucceeded);
 	TWeakObjectPtr<UPrimaryGameLayout> Root;
@@ -42,9 +45,11 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UDCMissionClearWidget> MissionClear;
 	FDelegateHandle MenuHandle;
 	FDelegateHandle ModalHandle;
+	FDelegateHandle TravelFailedHandle;
 	FTimerHandle ConnectTimer;
 	FTimerHandle ResultTimer;
 	bool bOwnsIgnore = false;
+	bool bOwnsPause = false;
 	bool bEnding = false;
 #if WITH_DEV_AUTOMATION_TESTS
 	friend struct FDCStageUITestAccess;

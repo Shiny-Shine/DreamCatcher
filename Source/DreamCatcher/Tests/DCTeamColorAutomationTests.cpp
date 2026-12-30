@@ -22,9 +22,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCTeamColorObserverContractTest,
 
 bool FDCTeamColorObserverContractTest::RunTest(const FString& Parameters)
 {
-	if (!FParse::Param(FCommandLine::Get(), TEXT("DCR5IsolatedAutomation")))
+	if (!FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		AddError(TEXT("Use a separate UnrealEditor-Cmd process with -DCR5IsolatedAutomation, not the active editor."));
+		AddError(TEXT("Use a separate UnrealEditor-Cmd process with -DCIsolatedTests, not the active editor."));
 		return false;
 	}
 

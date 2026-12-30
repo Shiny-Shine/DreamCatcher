@@ -21,18 +21,18 @@ void UDCLyraSettingValueDiscrete_OverallQuality::OnInitialized()
 
 	auto AddOptionIfPossible = [&](int Index, FText&& Value) { if ((MaxQualityLevel < 0) || (Index <= MaxQualityLevel)) { Options.Add(Value); }};
 
-	AddOptionIfPossible(0, LOCTEXT("VideoQualityOverall_Low", "Low"));
-	AddOptionIfPossible(1, LOCTEXT("VideoQualityOverall_Medium", "Medium"));
-	AddOptionIfPossible(2, LOCTEXT("VideoQualityOverall_High", "High"));
-	AddOptionIfPossible(3, LOCTEXT("VideoQualityOverall_Epic", "Epic"));
+	AddOptionIfPossible(0, LOCTEXT("VideoQualityOverall_Low", "낮음"));
+	AddOptionIfPossible(1, LOCTEXT("VideoQualityOverall_Medium", "보통"));
+	AddOptionIfPossible(2, LOCTEXT("VideoQualityOverall_High", "높음"));
+	AddOptionIfPossible(3, LOCTEXT("VideoQualityOverall_Epic", "최고"));
 
 	OptionsWithCustom = Options;
-	OptionsWithCustom.Add(LOCTEXT("VideoQualityOverall_Custom", "Custom"));
+	OptionsWithCustom.Add(LOCTEXT("VideoQualityOverall_Custom", "사용자 지정"));
 
 	const int32 LowestQualityWithFrameRateLimit = UserSettings->GetLowestQualityWithFrameRateLimit();
 	if (Options.IsValidIndex(LowestQualityWithFrameRateLimit))
 	{
-		SetWarningRichText(FText::Format(LOCTEXT("OverallQuality_Mobile_ImpactsFramerate", "<strong>Note: Changing the Quality setting to {0} or higher might limit your framerate.</>"), Options[LowestQualityWithFrameRateLimit]));
+		SetWarningRichText(FText::Format(LOCTEXT("OverallQuality_Mobile_ImpactsFramerate", "<strong>참고: 품질을 {0} 이상으로 바꾸면 프레임이 제한될 수 있습니다.</>"), Options[LowestQualityWithFrameRateLimit]));
 	}
 }
 

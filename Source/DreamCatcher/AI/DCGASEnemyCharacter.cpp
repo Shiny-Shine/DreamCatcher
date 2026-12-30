@@ -146,7 +146,7 @@ void ADCGASEnemyCharacter::PostInitializeComponents()
 		}
 	}
 	bGASReady = true;
-	UE_LOG(LogDreamCatcher, Log, TEXT("[R10-1] GAS enemy ready: %s Health=%.1f Team=%d"),
+	UE_LOG(LogDreamCatcher, Log, TEXT("GAS enemy ready: %s Health=%.1f Team=%d"),
 		*GetName(), HealthComponent->GetHealth(), TeamId);
 }
 
@@ -189,6 +189,17 @@ void ADCGASEnemyCharacter::StopMovementAndCollision()
 	SetActorEnableCollision(false);
 }
 
+void ADCGASEnemyCharacter::FellOutOfWorld(const UDamageType& DamageType)
+{
+	// Same rule as ADreamCatcherCharacter: a fall is a normal death that spawners count.
+	if (HasAuthority() && bGASReady)
+	{
+		HealthComponent->DamageSelfDestruct(/*bFellOutOfWorld=*/ true);
+	}
+	if (IsDeadOrDying()) { return; }
+	Super::FellOutOfWorld(DamageType);
+}
+
 void ADCGASEnemyCharacter::HandleHealthChanged(UDCLyraHealthComponent*, float OldValue, float NewValue, AActor*)
 {
 	if (bGASReady && !bEndingPlay && NewValue < OldValue) { BP_OnDamaged(HealthComponent->GetHealthNormalized()); }
@@ -220,7 +231,7 @@ void ADCGASEnemyCharacter::DestroyAfterDeath()
 
 void ADCGASEnemyCharacter::FailInitialization(const TCHAR* Reason)
 {
-	UE_LOG(LogDreamCatcher, Error, TEXT("[R10-1] GAS enemy initialization failed: %s (%s)"), *GetName(), Reason);
+	UE_LOG(LogDreamCatcher, Error, TEXT("GAS enemy initialization failed: %s (%s)"), *GetName(), Reason);
 	UninitializeGAS();
 	StopMovementAndCollision();
 }

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 #include "Settings/DCLyraGameSettingRegistry.h"
 
+#include "EditCondition/WhenCondition.h"
 #include "GameSettingCollection.h"
 #include "Settings/DCLyraSettingsLocal.h"
 #include "Settings/DCSettingsShared.h"
@@ -69,6 +70,14 @@ void UDCLyraGameSettingRegistry::OnInitialize(ULocalPlayer* InLocalPlayer)
 
 	GamepadSettings = InitializeGamepadSettings(DCLocalPlayer);
 	RegisterSetting(GamepadSettings);
+}
+
+TSharedRef<FGameSettingEditCondition> UDCLyraGameSettingRegistry::HiddenInThisGame()
+{
+	return MakeShared<FWhenCondition>([](const ULocalPlayer*, FGameSettingEditableState& InOutEditState)
+	{
+		InOutEditState.Kill(TEXT("DreamCatcher does not have this feature"));
+	});
 }
 
 void UDCLyraGameSettingRegistry::SaveChanges()

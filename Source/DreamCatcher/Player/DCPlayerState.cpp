@@ -6,7 +6,6 @@
 #include "AbilitySystem/DCAbilitySystemComponent.h"
 #include "AbilitySystem/Attributes/DCHealthSet.h"
 #include "AbilitySystem/Attributes/DCCombatSet.h"
-#include "AbilitySystem/Attributes/DCResourceSet.h"
 #include "Character/DCPawnData.h"
 #include "Components/GameFrameworkComponentManager.h"
 #include "DCLogChannels.h"
@@ -34,8 +33,6 @@ ADCPlayerState::ADCPlayerState(const FObjectInitializer& ObjectInitializer) : Su
 	HealthSet = ObjectInitializer.CreateDefaultSubobject<UDCHealthSet>(this,TEXT("HealthSet"));
 
 	CombatSet = ObjectInitializer.CreateDefaultSubobject<UDCCombatSet>(this,TEXT("CombatSet"));
-
-	ResourceSet = ObjectInitializer.CreateDefaultSubobject<UDCResourceSet>(this, TEXT("ResourceSet"));
 
 	// ASC 상태가 빠르게 갱신될 수 있도록 설정합니다.
 	SetNetUpdateFrequency(100.0f);
@@ -68,7 +65,6 @@ void ADCPlayerState::PostInitializeComponents()
 	check(AbilitySystemComponent);
 	check(HealthSet);
 	check(CombatSet);
-	check(ResourceSet);
 
 	/*
 	 * 현재는 Pawn이 아직 없을 수 있음.
@@ -92,14 +88,11 @@ void ADCPlayerState::PostInitializeComponents()
 		}
 	}
 
-	// Foundation 단계에서 Ability 부여 여부를 확인하는 로그.
-	UE_LOG(LogTemp, Log,
+	UE_LOG(LogDC, Log,
 	       TEXT("DCPlayerState [%s] ASC initialized. ""Granted Ability count: %d, ""Health: %.1f / %.1f, "
-		       "BaseDamage: %.1f, ""Ultimate: %.1f / %.1f"),
+		       "BaseDamage: %.1f"),
 	       *GetNameSafe(this), AbilitySystemComponent->GetActivatableAbilities().Num(), HealthSet->GetHealth(),
-	       HealthSet->GetMaxHealth(), CombatSet->GetBaseDamage(), ResourceSet->GetUltimateCharge(),
-	       ResourceSet->GetMaxUltimateCharge()
-	);
+	       HealthSet->GetMaxHealth(), CombatSet->GetBaseDamage());
 }
 
 void ADCPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

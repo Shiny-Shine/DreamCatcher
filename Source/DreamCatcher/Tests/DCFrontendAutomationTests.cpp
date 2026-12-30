@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCFrontendTestTypes.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(DCFrontendTestTypes)
@@ -73,9 +75,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCFrontendMusicOwnershipTest, "DreamCatcher.Fr
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FDCFrontendMusicOwnershipTest::RunTest(const FString&)
 {
-	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCFrontendIsolatedAutomation")))
+	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		AddError(TEXT("Run in a separate unattended editor with -DCFrontendIsolatedAutomation -DCLyraRuntimeDiagnostics.")); return false;
+		AddError(TEXT("Run in a separate unattended editor with -DCIsolatedTests.")); return false;
 	}
 	FTestWorldWrapper Fixture;
 	if (!Fixture.CreateTestWorld(EWorldType::Game)) { Fixture.ForwardErrorMessages(this); return false; }
@@ -138,9 +140,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCFrontendTravelTest, "DreamCatcher.Frontend.D
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FDCFrontendTravelTest::RunTest(const FString&)
 {
-	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCFrontendIsolatedAutomation")))
+	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		AddError(TEXT("Run in a separate unattended editor with -DCFrontendIsolatedAutomation -DCLyraRuntimeDiagnostics.")); return false;
+		AddError(TEXT("Run in a separate unattended editor with -DCIsolatedTests.")); return false;
 	}
 	FTestWorldWrapper Fixture;
 	if (!Fixture.CreateTestWorld(EWorldType::Game)) { Fixture.ForwardErrorMessages(this); return false; }
@@ -187,3 +189,5 @@ bool FDCFrontendIsolationTest::RunTest(const FString&)
 	return !HasAnyErrors();
 }
 #endif
+
+#endif // WITH_TESTS

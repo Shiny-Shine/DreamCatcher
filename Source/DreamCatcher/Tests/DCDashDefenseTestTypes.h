@@ -1,6 +1,8 @@
 // Native fixtures only. Never granted by production AbilitySets or saved assets.
 #pragma once
 
+#if WITH_TESTS
+
 #include "AbilitySystem/Abilities/DCGameplayAbility.h"
 #include "GameplayEffect.h"
 #include "DCDashDefenseTestTypes.generated.h"
@@ -32,3 +34,5 @@ class UDCDashDefenseAutomationEffect : public UGameplayEffect
 public:
 	UDCDashDefenseAutomationEffect();
 };
+
+#endif // WITH_TESTS

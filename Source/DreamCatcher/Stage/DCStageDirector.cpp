@@ -63,7 +63,7 @@ void ADCStageDirector::StartStage()
 	ResetRuntimeMissions();
 	if (!ValidatePhases())
 	{
-		UE_LOG(LogDreamCatcher, Error, TEXT("[R11] Invalid stage phase configuration: %s"), *GetName());
+		UE_LOG(LogDreamCatcher, Error, TEXT("Invalid stage phase configuration: %s"), *GetName());
 		FinishStage(false);
 		return;
 	}
