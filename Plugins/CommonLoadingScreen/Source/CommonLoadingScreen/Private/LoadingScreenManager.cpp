@@ -1,7 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "LoadingScreenManager.h"
-#include "DCLyraRuntimeDiagnostics.h"
 
 #include "HAL/ThreadHeartBeat.h"
 #include "ProfilingDebugging/CsvProfiler.h"
@@ -151,12 +150,6 @@ void ULoadingScreenManager::Deinitialize()
 
 bool ULoadingScreenManager::ShouldCreateSubsystem(UObject* Outer) const
 {
-	// DC migration-only: preserve the original body below; enable only in isolated diagnostics.
-	if (!DCLyraRuntimeDiagnostics::IsEnabled())
-	{
-		return false;
-	}
-
 	// Only clients have loading screens
 	const UGameInstance* GameInstance = CastChecked<UGameInstance>(Outer);
 	const bool bIsServerWorld = GameInstance->IsDedicatedServerInstance();

@@ -44,9 +44,8 @@ bool CheckContext(FAutomationTestBase& Test, bool bNeedsWorld = false)
 	{
 		return false;
 	}
-	return !bNeedsWorld || Test.TestTrue(TEXT("Lifecycle tests require a separate unattended process with -DCR5HUDIsolatedAutomation and no runtime-subsystem diagnostic opt-in"),
-		FApp::IsUnattended() && FParse::Param(FCommandLine::Get(), TEXT("DCR5HUDIsolatedAutomation"))
-		&& !FParse::Param(FCommandLine::Get(), TEXT("DCLyraRuntimeDiagnostics")));
+	return !bNeedsWorld || Test.TestTrue(TEXT("Lifecycle tests require a separate unattended process with -DCIsolatedTests"),
+		FApp::IsUnattended() && FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")));
 }
 
 bool StartWorld(FAutomationTestBase& Test, FTestWorldWrapper& Fixture)

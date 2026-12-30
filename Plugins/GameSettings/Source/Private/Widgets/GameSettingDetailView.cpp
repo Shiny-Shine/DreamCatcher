@@ -130,7 +130,7 @@ void UGameSettingDetailView::FillSettingDetails(UGameSetting* InSetting)
 
 			if (EditableState.GetDisabledOptions().Num() > 0)
 			{
-				DisabledDetailLines.Add(LOCTEXT("DisabledOptionReasonLine", "<Icon.Warning></> There are fewer options than available due to Parental Controls."));
+				DisabledDetailLines.Add(LOCTEXT("DisabledOptionReasonLine", "<Icon.Warning></> 자녀 보호 기능 때문에 일부 옵션이 표시되지 않습니다."));
 			}
 		}
 

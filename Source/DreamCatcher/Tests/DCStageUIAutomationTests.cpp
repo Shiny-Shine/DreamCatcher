@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCStageUITestTypes.h"
 #include "UI/Stage/DCStageUIComponent.h"
 #include "UI/Stage/DCMissionClearWidget.h"
@@ -63,9 +65,9 @@ struct FFixture
 	ADCR13StageModeFixture* Mode = nullptr;
 	bool Start(FAutomationTestBase& Test)
 	{
-		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCR13UIIsolatedAutomation")))
+		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 		{
-			Test.AddError(TEXT("Use a separate unattended editor with -DCR13UIIsolatedAutomation -DCLyraRuntimeDiagnostics.")); return false;
+			Test.AddError(TEXT("Use a separate unattended editor with -DCIsolatedTests.")); return false;
 		}
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }
 		World.GetTestWorld()->GetWorldSettings()->DefaultGameMode = ADCR13StageModeFixture::StaticClass();
@@ -147,3 +149,5 @@ bool FDCStageUIMovieLifetimeTest::RunTest(const FString&)
 	return !HasAnyErrors();
 }
 #endif
+
+#endif // WITH_TESTS

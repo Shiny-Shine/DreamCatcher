@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCEnemyGASTestTypes.h"
 
 #include "Abilities/Tasks/AbilityTask_WaitDelay.h"
@@ -81,6 +83,7 @@ void UDCR10Observer::EncounterCompleted(ADCEncounterController*) { ++Encounters;
 #include "AbilitySystem/Executions/DCLyraDamageExecution.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/DamageType.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/WorldSettings.h"
 #include "Misc/AutomationTest.h"
@@ -99,9 +102,9 @@ struct FFixture
 	TStrongObjectPtr<UDCR10Observer> Observer;
 	bool Start(FAutomationTestBase& Test)
 	{
-		if (!FParse::Param(FCommandLine::Get(), TEXT("DCR10EnemyIsolatedAutomation")))
+		if (!FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 		{
-			Test.AddError(TEXT("Use a separate editor with -DCR10EnemyIsolatedAutomation; no assets are saved."));
+			Test.AddError(TEXT("Use a separate editor with -DCIsolatedTests; no assets are saved."));
 			return false;
 		}
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }
@@ -285,6 +288,36 @@ bool FDCEnemySpawnerLifecycleTest::RunTest(const FString&)
 	return !HasAnyErrors();
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCEnemyFallTest, "DreamCatcher.R10.Enemy.FallOutOfWorldIsAKill",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FDCEnemyFallTest::RunTest(const FString&)
+{
+	using namespace DCEnemyGASTests;
+	FFixture F; if (!F.Start(*this)) { return false; }
+	ADCR10SpawnerFixture* Spawner = F.Spawner();
+	ADCR10EncounterFixture* Encounter = F.Spawn<ADCR10EncounterFixture>();
+	if (!TestNotNull(TEXT("Spawner"), Spawner) || !TestNotNull(TEXT("Encounter"), Encounter)) { return false; }
+	Encounter->Configure(Spawner);
+	Encounter->OnEncounterCompleted.AddDynamic(F.Observer.Get(), &UDCR10Observer::EncounterCompleted);
+	Encounter->StartEncounter();
+	const TArray<ADCGASEnemyCharacter*> Enemies = F.Living();
+	if (!TestEqual(TEXT("One enemy"), Enemies.Num(), 1)) { return false; }
+	const UDamageType* FallDamage = GetDefault<UDamageType>();
+	Enemies[0]->FellOutOfWorld(*FallDamage);
+	TestTrue(TEXT("Fall starts the normal death"), Enemies[0]->IsDeadOrDying());
+	TestFalse(TEXT("Death ability keeps the actor until it finishes"), Enemies[0]->IsActorBeingDestroyed());
+	Enemies[0]->FellOutOfWorld(*FallDamage); // The engine repeats this while the pawn is below KillZ.
+	TestTrue(TEXT("Fall clears the spawner"), Spawner->IsSpawnerCleared());
+	TestEqual(TEXT("Counted once"), F.Observer->Clears, 1);
+	TestFalse(TEXT("Fall is not a spawn failure"), Spawner->HasSpawnFailure());
+	F.World.TickTestWorld(.001f);
+	F.World.TickTestWorld(.10f);
+	F.World.TickTestWorld(.02f);
+	TestEqual(TEXT("Encounter completes once"), F.Observer->Encounters, 1);
+	TestFalse(TEXT("Cleanup does not fail the encounter"), Encounter->HasEncounterFailure());
+	return !HasAnyErrors();
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCEnemyEarlyDeathTest, "DreamCatcher.R10.Enemy.ImmediateDeathAndInvalidSetup",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FDCEnemyEarlyDeathTest::RunTest(const FString&)
@@ -350,3 +383,5 @@ bool FDCEnemyCleanupTest::RunTest(const FString&)
 }
 
 #endif // WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR
+
+#endif // WITH_TESTS

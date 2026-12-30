@@ -56,9 +56,9 @@ namespace DCBossHUDTests
 {
 bool Context(FAutomationTestBase& Test)
 {
-	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCBossHUDIsolatedAutomation")))
+	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		Test.AddError(TEXT("Use a separate unattended editor with -DCBossHUDIsolatedAutomation.")); return false;
+		Test.AddError(TEXT("Use a separate unattended editor with -DCIsolatedTests.")); return false;
 	}
 	return true;
 }

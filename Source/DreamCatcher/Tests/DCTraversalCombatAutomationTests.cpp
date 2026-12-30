@@ -74,9 +74,9 @@ struct FFixture
 
 	bool Start(FAutomationTestBase& Test, bool bWithWeapon)
 	{
-		if (!FParse::Param(FCommandLine::Get(), TEXT("DCTraversalIsolatedAutomation")))
+		if (!FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 		{
-			Test.AddError(TEXT("Use a separate UnrealEditor-Cmd process with -DCTraversalIsolatedAutomation. These tests are not PIE."));
+			Test.AddError(TEXT("Use a separate UnrealEditor-Cmd process with -DCIsolatedTests. These tests are not PIE."));
 			return false;
 		}
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }

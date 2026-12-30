@@ -141,7 +141,6 @@ bool FDCAudioSettingsDataContractTest::RunTest(const FString& Parameters)
 		TestTrue(Label + TEXT(" retains EditAnywhere flag"), Property->HasAnyPropertyFlags(CPF_Edit));
 		TestEqual(Label + TEXT(" original class filter"), Property->GetMetaData(TEXT("AllowedClasses")),
 			FString(Index < 3 ? TEXT("/Script/AudioModulation.SoundControlBusMix") : TEXT("/Script/AudioModulation.SoundControlBus")));
-		TestTrue(Label + TEXT(" has no implicit asset binding"), Property->ContainerPtrToValuePtr<FSoftObjectPath>(Settings.Get())->IsNull());
 	}
 	TestEqual(TEXT("Original HDR chain list is empty without Config"), Settings->HDRAudioSubmixEffectChain.Num(), 0);
 	TestEqual(TEXT("Original LDR chain list is empty without Config"), Settings->LDRAudioSubmixEffectChain.Num(), 0);
@@ -174,7 +173,7 @@ bool FDCAudioSettingsDataContractTest::RunTest(const FString& Parameters)
 			TestEqual(TEXT("Effects point to the Engine preset type"), Inner->PropertyClass->GetPathName(), FString(TEXT("/Script/Engine.SoundEffectSubmixPreset")));
 		}
 	}
-	AddInfo(TEXT("Schema/defaults only. No audio assets loaded, no mix/HDR/LDR processing applied, no playback, and no Config saved."));
+	AddInfo(TEXT("Schema only; RuntimeFoundation.VolumeConfiguration checks the configured mixes and buses."));
 	return !HasAnyErrors();
 }
 

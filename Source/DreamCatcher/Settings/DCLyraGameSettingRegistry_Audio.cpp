@@ -23,7 +23,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 {
 	UGameSettingCollection* Screen = NewObject<UGameSettingCollection>();
 	Screen->SetDevName(TEXT("AudioCollection"));
-	Screen->SetDisplayName(LOCTEXT("AudioCollection_Name", "Audio"));
+	Screen->SetDisplayName(LOCTEXT("AudioCollection_Name", "소리"));
 	Screen->Initialize(InLocalPlayer);
 
 	// Volume
@@ -31,15 +31,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 	{
 		UGameSettingCollection* Volume = NewObject<UGameSettingCollection>();
 		Volume->SetDevName(TEXT("VolumeCollection"));
-		Volume->SetDisplayName(LOCTEXT("VolumeCollection_Name", "Volume"));
+		Volume->SetDisplayName(LOCTEXT("VolumeCollection_Name", "음량"));
 		Screen->AddSetting(Volume);
 
 		//----------------------------------------------------------------------------------
 		{
 			UGameSettingValueScalarDynamic* Setting = NewObject<UGameSettingValueScalarDynamic>();
 			Setting->SetDevName(TEXT("OverallVolume"));
-			Setting->SetDisplayName(LOCTEXT("OverallVolume_Name", "Overall"));
-			Setting->SetDescriptionRichText(LOCTEXT("OverallVolume_Description", "Adjusts the volume of everything."));
+			Setting->SetDisplayName(LOCTEXT("OverallVolume_Name", "전체 음량"));
+			Setting->SetDescriptionRichText(LOCTEXT("OverallVolume_Description", "모든 소리의 크기를 조절합니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetOverallVolume));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetOverallVolume));
@@ -54,8 +54,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 		{
 			UGameSettingValueScalarDynamic* Setting = NewObject<UGameSettingValueScalarDynamic>();
 			Setting->SetDevName(TEXT("MusicVolume"));
-			Setting->SetDisplayName(LOCTEXT("MusicVolume_Name", "Music"));
-			Setting->SetDescriptionRichText(LOCTEXT("MusicVolume_Description", "Adjusts the volume of music."));
+			Setting->SetDisplayName(LOCTEXT("MusicVolume_Name", "배경음악"));
+			Setting->SetDescriptionRichText(LOCTEXT("MusicVolume_Description", "배경음악의 크기를 조절합니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetMusicVolume));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetMusicVolume));
@@ -70,8 +70,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 		{
 			UGameSettingValueScalarDynamic* Setting = NewObject<UGameSettingValueScalarDynamic>();
 			Setting->SetDevName(TEXT("SoundEffectsVolume"));
-			Setting->SetDisplayName(LOCTEXT("SoundEffectsVolume_Name", "Sound Effects"));
-			Setting->SetDescriptionRichText(LOCTEXT("SoundEffectsVolume_Description", "Adjusts the volume of sound effects."));
+			Setting->SetDisplayName(LOCTEXT("SoundEffectsVolume_Name", "효과음"));
+			Setting->SetDescriptionRichText(LOCTEXT("SoundEffectsVolume_Description", "효과음의 크기를 조절합니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetSoundFXVolume));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetSoundFXVolume));
@@ -86,8 +86,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 		{
 			UGameSettingValueScalarDynamic* Setting = NewObject<UGameSettingValueScalarDynamic>();
 			Setting->SetDevName(TEXT("DialogueVolume"));
-			Setting->SetDisplayName(LOCTEXT("DialogueVolume_Name", "Dialogue"));
-			Setting->SetDescriptionRichText(LOCTEXT("DialogueVolume_Description", "Adjusts the volume of dialogue for game characters and voice overs."));
+			Setting->SetDisplayName(LOCTEXT("DialogueVolume_Name", "대사"));
+			Setting->SetDescriptionRichText(LOCTEXT("DialogueVolume_Description", "캐릭터 대사와 음성의 크기를 조절합니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetDialogueVolume));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetDialogueVolume));
@@ -102,8 +102,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 		{
 			UGameSettingValueScalarDynamic* Setting = NewObject<UGameSettingValueScalarDynamic>();
 			Setting->SetDevName(TEXT("VoiceChatVolume"));
-			Setting->SetDisplayName(LOCTEXT("VoiceChatVolume_Name", "Voice Chat"));
-			Setting->SetDescriptionRichText(LOCTEXT("VoiceChatVolume_Description", "Adjusts the volume of voice chat."));
+			Setting->SetDisplayName(LOCTEXT("VoiceChatVolume_Name", "음성 채팅"));
+			Setting->SetDescriptionRichText(LOCTEXT("VoiceChatVolume_Description", "음성 채팅의 크기를 조절합니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetVoiceChatVolume));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetVoiceChatVolume));
@@ -111,6 +111,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 			Setting->SetDisplayFormat(UGameSettingValueScalarDynamic::ZeroToOnePercent);
 
 			Setting->AddEditCondition(FWhenPlayingAsPrimaryPlayer::Get());
+			Setting->AddEditCondition(HiddenInThisGame());
 
 			Volume->AddSetting(Setting);
 		}
@@ -122,16 +123,16 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 	{
 		UGameSettingCollection* Sound = NewObject<UGameSettingCollection>();
 		Sound->SetDevName(TEXT("SoundCollection"));
-		Sound->SetDisplayName(LOCTEXT("SoundCollection_Name", "Sound"));
+		Sound->SetDisplayName(LOCTEXT("SoundCollection_Name", "소리 옵션"));
 		Screen->AddSetting(Sound);
 
 		//----------------------------------------------------------------------------------
 		{
 			UGameSettingCollectionPage* SubtitlePage = NewObject<UGameSettingCollectionPage>();
 			SubtitlePage->SetDevName(TEXT("SubtitlePage"));
-			SubtitlePage->SetDisplayName(LOCTEXT("SubtitlePage_Name", "Subtitles"));
-			SubtitlePage->SetDescriptionRichText(LOCTEXT("SubtitlePage_Description", "Configure the visual appearance of subtitles."));
-			SubtitlePage->SetNavigationText(LOCTEXT("SubtitlePage_Navigation", "Options"));
+			SubtitlePage->SetDisplayName(LOCTEXT("SubtitlePage_Name", "자막"));
+			SubtitlePage->SetDescriptionRichText(LOCTEXT("SubtitlePage_Description", "자막의 모양을 설정합니다."));
+			SubtitlePage->SetNavigationText(LOCTEXT("SubtitlePage_Navigation", "설정"));
 
 			SubtitlePage->AddEditCondition(FWhenPlayingAsPrimaryPlayer::Get());
 
@@ -142,15 +143,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 			{
 				UGameSettingCollection* SubtitleCollection = NewObject<UGameSettingCollection>();
 				SubtitleCollection->SetDevName(TEXT("SubtitlesCollection"));
-				SubtitleCollection->SetDisplayName(LOCTEXT("SubtitlesCollection_Name", "Subtitles"));
+				SubtitleCollection->SetDisplayName(LOCTEXT("SubtitlesCollection_Name", "자막"));
 				SubtitlePage->AddSetting(SubtitleCollection);
 
 				//----------------------------------------------------------------------------------
 				{
 					UGameSettingValueDiscreteDynamic_Bool* Setting = NewObject<UGameSettingValueDiscreteDynamic_Bool>();
 					Setting->SetDevName(TEXT("Subtitles"));
-					Setting->SetDisplayName(LOCTEXT("Subtitles_Name", "Subtitles"));
-					Setting->SetDescriptionRichText(LOCTEXT("Subtitles_Description", "Turns subtitles on/off."));
+					Setting->SetDisplayName(LOCTEXT("Subtitles_Name", "자막 표시"));
+					Setting->SetDescriptionRichText(LOCTEXT("Subtitles_Description", "자막을 켜거나 끕니다."));
 
 					Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetSubtitlesEnabled));
 					Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetSubtitlesEnabled));
@@ -162,17 +163,17 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 				{
 					UGameSettingValueDiscreteDynamic_Enum* Setting = NewObject<UGameSettingValueDiscreteDynamic_Enum>();
 					Setting->SetDevName(TEXT("SubtitleTextSize"));
-					Setting->SetDisplayName(LOCTEXT("SubtitleTextSize_Name", "Text Size"));
-					Setting->SetDescriptionRichText(LOCTEXT("SubtitleTextSize_Description", "Choose different sizes of the the subtitle text."));
+					Setting->SetDisplayName(LOCTEXT("SubtitleTextSize_Name", "글자 크기"));
+					Setting->SetDescriptionRichText(LOCTEXT("SubtitleTextSize_Description", "자막 글자의 크기를 고릅니다."));
 
 					Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetSubtitlesTextSize));
 					Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetSubtitlesTextSize));
 					Setting->SetDefaultValue(GetDefault<UDCSettingsShared>()->GetSubtitlesTextSize());
-					Setting->AddEnumOption(ESubtitleDisplayTextSize::ExtraSmall, LOCTEXT("ESubtitleTextSize_ExtraSmall", "Extra Small"));
-					Setting->AddEnumOption(ESubtitleDisplayTextSize::Small, LOCTEXT("ESubtitleTextSize_Small", "Small"));
-					Setting->AddEnumOption(ESubtitleDisplayTextSize::Medium, LOCTEXT("ESubtitleTextSize_Medium", "Medium"));
-					Setting->AddEnumOption(ESubtitleDisplayTextSize::Large, LOCTEXT("ESubtitleTextSize_Large", "Large"));
-					Setting->AddEnumOption(ESubtitleDisplayTextSize::ExtraLarge, LOCTEXT("ESubtitleTextSize_ExtraLarge", "Extra Large"));
+					Setting->AddEnumOption(ESubtitleDisplayTextSize::ExtraSmall, LOCTEXT("ESubtitleTextSize_ExtraSmall", "아주 작게"));
+					Setting->AddEnumOption(ESubtitleDisplayTextSize::Small, LOCTEXT("ESubtitleTextSize_Small", "작게"));
+					Setting->AddEnumOption(ESubtitleDisplayTextSize::Medium, LOCTEXT("ESubtitleTextSize_Medium", "보통"));
+					Setting->AddEnumOption(ESubtitleDisplayTextSize::Large, LOCTEXT("ESubtitleTextSize_Large", "크게"));
+					Setting->AddEnumOption(ESubtitleDisplayTextSize::ExtraLarge, LOCTEXT("ESubtitleTextSize_ExtraLarge", "아주 크게"));
 
 					SubtitleCollection->AddSetting(Setting);
 				}
@@ -180,14 +181,14 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 				{
 					UGameSettingValueDiscreteDynamic_Enum* Setting = NewObject<UGameSettingValueDiscreteDynamic_Enum>();
 					Setting->SetDevName(TEXT("SubtitleTextColor"));
-					Setting->SetDisplayName(LOCTEXT("SubtitleTextColor_Name", "Text Color"));
-					Setting->SetDescriptionRichText(LOCTEXT("SubtitleTextColor_Description", "Choose different colors for the subtitle text."));
+					Setting->SetDisplayName(LOCTEXT("SubtitleTextColor_Name", "글자 색"));
+					Setting->SetDescriptionRichText(LOCTEXT("SubtitleTextColor_Description", "자막 글자의 색을 고릅니다."));
 
 					Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetSubtitlesTextColor));
 					Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetSubtitlesTextColor));
 					Setting->SetDefaultValue(GetDefault<UDCSettingsShared>()->GetSubtitlesTextColor());
-					Setting->AddEnumOption(ESubtitleDisplayTextColor::White, LOCTEXT("ESubtitleTextColor_White", "White"));
-					Setting->AddEnumOption(ESubtitleDisplayTextColor::Yellow, LOCTEXT("ESubtitleTextColor_Yellow", "Yellow"));
+					Setting->AddEnumOption(ESubtitleDisplayTextColor::White, LOCTEXT("ESubtitleTextColor_White", "흰색"));
+					Setting->AddEnumOption(ESubtitleDisplayTextColor::Yellow, LOCTEXT("ESubtitleTextColor_Yellow", "노란색"));
 
 					SubtitleCollection->AddSetting(Setting);
 				}
@@ -195,15 +196,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 				{
 					UGameSettingValueDiscreteDynamic_Enum* Setting = NewObject<UGameSettingValueDiscreteDynamic_Enum>();
 					Setting->SetDevName(TEXT("SubtitleTextBorder"));
-					Setting->SetDisplayName(LOCTEXT("SubtitleBackgroundStyle_Name", "Text Border"));
-					Setting->SetDescriptionRichText(LOCTEXT("SubtitleTextBorder_Description", "Choose different borders for the text."));
+					Setting->SetDisplayName(LOCTEXT("SubtitleBackgroundStyle_Name", "글자 테두리"));
+					Setting->SetDescriptionRichText(LOCTEXT("SubtitleTextBorder_Description", "자막 글자의 테두리 모양을 고릅니다."));
 
 					Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetSubtitlesTextBorder));
 					Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetSubtitlesTextBorder));
 					Setting->SetDefaultValue(GetDefault<UDCSettingsShared>()->GetSubtitlesTextBorder());
-					Setting->AddEnumOption(ESubtitleDisplayTextBorder::None, LOCTEXT("ESubtitleTextBorder_None", "None"));
-					Setting->AddEnumOption(ESubtitleDisplayTextBorder::Outline, LOCTEXT("ESubtitleTextBorder_Outline", "Outline"));
-					Setting->AddEnumOption(ESubtitleDisplayTextBorder::DropShadow, LOCTEXT("ESubtitleTextBorder_DropShadow", "Drop Shadow"));
+					Setting->AddEnumOption(ESubtitleDisplayTextBorder::None, LOCTEXT("ESubtitleTextBorder_None", "없음"));
+					Setting->AddEnumOption(ESubtitleDisplayTextBorder::Outline, LOCTEXT("ESubtitleTextBorder_Outline", "외곽선"));
+					Setting->AddEnumOption(ESubtitleDisplayTextBorder::DropShadow, LOCTEXT("ESubtitleTextBorder_DropShadow", "그림자"));
 
 					SubtitleCollection->AddSetting(Setting);
 				}
@@ -211,17 +212,17 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 				{
 					UGameSettingValueDiscreteDynamic_Enum* Setting = NewObject<UGameSettingValueDiscreteDynamic_Enum>();
 					Setting->SetDevName(TEXT("SubtitleBackgroundOpacity"));
-					Setting->SetDisplayName(LOCTEXT("SubtitleBackground_Name", "Background Opacity"));
-					Setting->SetDescriptionRichText(LOCTEXT("SubtitleBackgroundOpacity_Description", "Choose a different background or letterboxing for the subtitles."));
+					Setting->SetDisplayName(LOCTEXT("SubtitleBackground_Name", "배경 불투명도"));
+					Setting->SetDescriptionRichText(LOCTEXT("SubtitleBackgroundOpacity_Description", "자막 뒤에 깔리는 배경의 진하기를 고릅니다."));
 
 					Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetSubtitlesBackgroundOpacity));
 					Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetSubtitlesBackgroundOpacity));
 					Setting->SetDefaultValue(GetDefault<UDCSettingsShared>()->GetSubtitlesBackgroundOpacity());
-					Setting->AddEnumOption(ESubtitleDisplayBackgroundOpacity::Clear, LOCTEXT("ESubtitleBackgroundOpacity_Clear", "Clear"));
-					Setting->AddEnumOption(ESubtitleDisplayBackgroundOpacity::Low, LOCTEXT("ESubtitleBackgroundOpacity_Low", "Low"));
-					Setting->AddEnumOption(ESubtitleDisplayBackgroundOpacity::Medium, LOCTEXT("ESubtitleBackgroundOpacity_Medium", "Medium"));
-					Setting->AddEnumOption(ESubtitleDisplayBackgroundOpacity::High, LOCTEXT("ESubtitleBackgroundOpacity_High", "High"));
-					Setting->AddEnumOption(ESubtitleDisplayBackgroundOpacity::Solid, LOCTEXT("ESubtitleBackgroundOpacity_Solid", "Solid"));
+					Setting->AddEnumOption(ESubtitleDisplayBackgroundOpacity::Clear, LOCTEXT("ESubtitleBackgroundOpacity_Clear", "투명"));
+					Setting->AddEnumOption(ESubtitleDisplayBackgroundOpacity::Low, LOCTEXT("ESubtitleBackgroundOpacity_Low", "옅게"));
+					Setting->AddEnumOption(ESubtitleDisplayBackgroundOpacity::Medium, LOCTEXT("ESubtitleBackgroundOpacity_Medium", "보통"));
+					Setting->AddEnumOption(ESubtitleDisplayBackgroundOpacity::High, LOCTEXT("ESubtitleBackgroundOpacity_High", "진하게"));
+					Setting->AddEnumOption(ESubtitleDisplayBackgroundOpacity::Solid, LOCTEXT("ESubtitleBackgroundOpacity_Solid", "불투명"));
 
 					SubtitleCollection->AddSetting(Setting);
 				}
@@ -231,8 +232,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 		{
 			UDCLyraSettingValueDiscreteDynamic_AudioOutputDevice* Setting = NewObject<UDCLyraSettingValueDiscreteDynamic_AudioOutputDevice>();
 			Setting->SetDevName(TEXT("AudioOutputDevice"));
-			Setting->SetDisplayName(LOCTEXT("AudioOutputDevice_Name", "Audio Output Device"));
-			Setting->SetDescriptionRichText(LOCTEXT("AudioOutputDevice_Description", "Changes the audio output device for game audio (not voice chat)."));
+			Setting->SetDisplayName(LOCTEXT("AudioOutputDevice_Name", "소리 출력 장치"));
+			Setting->SetDescriptionRichText(LOCTEXT("AudioOutputDevice_Description", "게임 소리가 나오는 장치를 바꿉니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetAudioOutputDeviceId));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetAudioOutputDeviceId));
@@ -249,15 +250,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Enum* Setting = NewObject<UGameSettingValueDiscreteDynamic_Enum>();
 			Setting->SetDevName(TEXT("BackgroundAudio"));
-			Setting->SetDisplayName(LOCTEXT("BackgroundAudio_Name", "Background Audio"));
-			Setting->SetDescriptionRichText(LOCTEXT("BackgroundAudio_Description", "Turns game audio on/off when the game is in the background. When on, the game audio will continue to play when the game is minimized, or another window is focused."));
+			Setting->SetDisplayName(LOCTEXT("BackgroundAudio_Name", "백그라운드 소리"));
+			Setting->SetDescriptionRichText(LOCTEXT("BackgroundAudio_Description", "켜 두면 게임 창을 최소화하거나 다른 창을 사용하는 동안에도 게임 소리가 계속 나옵니다."));
 
 			Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetAllowAudioInBackgroundSetting));
 			Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetAllowAudioInBackgroundSetting));
 			Setting->SetDefaultValue(GetDefault<UDCSettingsShared>()->GetAllowAudioInBackgroundSetting());
 
-			Setting->AddEnumOption(EDCAllowBackgroundAudioSetting::Off, LOCTEXT("ELyraAllowBackgroundAudioSetting_Off", "Off"));
-			Setting->AddEnumOption(EDCAllowBackgroundAudioSetting::AllSounds, LOCTEXT("ELyraAllowBackgroundAudioSetting_AllSounds", "All Sounds"));
+			Setting->AddEnumOption(EDCAllowBackgroundAudioSetting::Off, LOCTEXT("ELyraAllowBackgroundAudioSetting_Off", "끔"));
+			Setting->AddEnumOption(EDCAllowBackgroundAudioSetting::AllSounds, LOCTEXT("ELyraAllowBackgroundAudioSetting_AllSounds", "모든 소리"));
 
 			Setting->AddEditCondition(FWhenPlayingAsPrimaryPlayer::Get());
 			Setting->AddEditCondition(FWhenPlatformHasTrait::KillIfMissing(
@@ -271,8 +272,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Bool* Setting = NewObject<UGameSettingValueDiscreteDynamic_Bool>();
 			Setting->SetDevName(TEXT("HeadphoneMode"));
-			Setting->SetDisplayName(LOCTEXT("HeadphoneMode_Name", "3D Headphones"));
-			Setting->SetDescriptionRichText(LOCTEXT("HeadphoneMode_Description", "Enable binaural audio.  Provides 3D audio spatialization, so you can hear the location of sounds more precisely, including above, below, and behind you. Recommended for use with stereo headphones only."));
+			Setting->SetDisplayName(LOCTEXT("HeadphoneMode_Name", "3D 헤드폰"));
+			Setting->SetDescriptionRichText(LOCTEXT("HeadphoneMode_Description", "위, 아래, 뒤를 포함해 소리가 나는 방향을 더 정확하게 들려줍니다. 스테레오 헤드폰을 쓸 때만 권장합니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(bDesiredHeadphoneMode));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(bDesiredHeadphoneMode));
@@ -295,8 +296,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeAudioSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Bool* Setting = NewObject<UGameSettingValueDiscreteDynamic_Bool>();
 			Setting->SetDevName(TEXT("HDRAudioMode"));
-			Setting->SetDisplayName(LOCTEXT("HDRAudioMode_Name", "High Dynamic Range Audio"));
-			Setting->SetDescriptionRichText(LOCTEXT("HDRAudioMode_Description", "Enable high dynamic range audio. Changes the runtime processing chain to increase the dynamic range of the audio mixdown, appropriate for theater or more cinematic experiences."));
+			Setting->SetDisplayName(LOCTEXT("HDRAudioMode_Name", "넓은 음량 범위(HDR 오디오)"));
+			Setting->SetDescriptionRichText(LOCTEXT("HDRAudioMode_Description", "작은 소리와 큰 소리의 차이를 넓힙니다. 홈시어터처럼 영화 같은 소리를 즐길 때 알맞습니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(bUseHDRAudioMode));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetHDRAudioModeEnabled));

@@ -189,6 +189,17 @@ void ADCGASEnemyCharacter::StopMovementAndCollision()
 	SetActorEnableCollision(false);
 }
 
+void ADCGASEnemyCharacter::FellOutOfWorld(const UDamageType& DamageType)
+{
+	// Same rule as ADreamCatcherCharacter: a fall is a normal death that spawners count.
+	if (HasAuthority() && bGASReady)
+	{
+		HealthComponent->DamageSelfDestruct(/*bFellOutOfWorld=*/ true);
+	}
+	if (IsDeadOrDying()) { return; }
+	Super::FellOutOfWorld(DamageType);
+}
+
 void ADCGASEnemyCharacter::HandleHealthChanged(UDCLyraHealthComponent*, float OldValue, float NewValue, AActor*)
 {
 	if (bGASReady && !bEndingPlay && NewValue < OldValue) { BP_OnDamaged(HealthComponent->GetHealthNormalized()); }

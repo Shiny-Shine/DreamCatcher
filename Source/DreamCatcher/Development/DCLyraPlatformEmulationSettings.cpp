@@ -1,7 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "DCLyraPlatformEmulationSettings.h"
-#include "DCLyraRuntimeDiagnostics.h"
 #include "CommonUIVisibilitySubsystem.h"
 #include "Engine/PlatformSettingsManager.h"
 #include "Misc/App.h"
@@ -93,12 +92,6 @@ void UDCLyraPlatformEmulationSettings::OnPlayInEditorStarted() const
 
 void UDCLyraPlatformEmulationSettings::ApplySettings()
 {
-	// DC migration-only: preserve the original body below; enable only in isolated diagnostics.
-	if (!DCLyraRuntimeDiagnostics::IsEnabled())
-	{
-		return;
-	}
-
 	UCommonUIVisibilitySubsystem::SetDebugVisibilityConditions(AdditionalPlatformTraitsToEnable, AdditionalPlatformTraitsToSuppress);
 
 	if (GIsEditor && PretendPlatform != LastAppliedPretendPlatform)

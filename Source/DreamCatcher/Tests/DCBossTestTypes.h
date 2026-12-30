@@ -1,5 +1,7 @@
 #pragma once
 
+#if WITH_TESTS
+
 #include "AI/Boss/DCBossCharacter.h"
 #include "AI/Boss/DCBossData.h"
 #include "AbilitySystem/Abilities/DCGameplayAbility_BossLineShot.h"
@@ -49,3 +51,5 @@ class ADCR12SpawnerFixture : public ADCR10SpawnerFixture
 public:
 	void ConfigureOwned() { ConfigureGAS(ADCR12BossFixture::StaticClass()); bCleanupOwnedGASNPCs = true; }
 };
+
+#endif // WITH_TESTS

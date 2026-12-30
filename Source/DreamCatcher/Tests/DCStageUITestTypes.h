@@ -1,5 +1,7 @@
 #pragma once
 
+#if WITH_TESTS
+
 #include "Tests/DCStageFlowTestTypes.h"
 #include "DCStageUITestTypes.generated.h"
 
@@ -11,3 +13,5 @@ public:
 	ADCR13StageModeFixture();
 	void UseExperienceUI(bool bEnable) { bUseExperienceUI = bEnable; }
 };
+
+#endif // WITH_TESTS

@@ -1,6 +1,8 @@
 // Unsaved phase fixtures only; do not use these classes in gameplay assets.
 #pragma once
 
+#if WITH_TESTS
+
 #include "CoreMinimal.h"
 #include "AbilitySystem/Phases/DCLyraGamePhaseAbility.h"
 #include "DCLyraGamePhaseTestTypes.generated.h"
@@ -33,3 +35,5 @@ public:
 	int32 Ends = 0;
 	int32 AbilityEnds = 0;
 };
+
+#endif // WITH_TESTS

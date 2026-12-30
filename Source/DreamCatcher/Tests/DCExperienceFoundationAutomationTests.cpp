@@ -161,9 +161,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCExperiencePluginArbitrationTest,
 bool FDCExperiencePluginArbitrationTest::RunTest(const FString& Parameters)
 {
 	// The source API uses the process EngineSubsystem. Never exercise it in the user's interactive editor.
-	if (!FParse::Param(FCommandLine::Get(), TEXT("DCR5ExperienceIsolatedAutomation")) || !FApp::IsUnattended())
+	if (!FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")) || !FApp::IsUnattended())
 	{
-		AddError(TEXT("Use a separate unattended UnrealEditor-Cmd process with -DCR5ExperienceIsolatedAutomation."));
+		AddError(TEXT("Use a separate unattended UnrealEditor-Cmd process with -DCIsolatedTests."));
 		return false;
 	}
 	if (!TestTrue(TEXT("Editor arbitration branch is active"), GIsEditor)

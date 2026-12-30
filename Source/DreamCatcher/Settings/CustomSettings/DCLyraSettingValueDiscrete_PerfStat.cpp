@@ -80,10 +80,10 @@ void UDCLyraSettingValueDiscrete_PerfStat::OnInitialized()
 {
 	Super::OnInitialized();
 
-	AddMode(LOCTEXT("PerfStatDisplayMode_None", "None"), EDCLyraStatDisplayMode::Hidden);
-	AddMode(LOCTEXT("PerfStatDisplayMode_TextOnly", "Text Only"), EDCLyraStatDisplayMode::TextOnly);
-	AddMode(LOCTEXT("PerfStatDisplayMode_GraphOnly", "Graph Only"), EDCLyraStatDisplayMode::GraphOnly);
-	AddMode(LOCTEXT("PerfStatDisplayMode_TextAndGraph", "Text and Graph"), EDCLyraStatDisplayMode::TextAndGraph);
+	AddMode(LOCTEXT("PerfStatDisplayMode_None", "표시 안 함"), EDCLyraStatDisplayMode::Hidden);
+	AddMode(LOCTEXT("PerfStatDisplayMode_TextOnly", "숫자만"), EDCLyraStatDisplayMode::TextOnly);
+	AddMode(LOCTEXT("PerfStatDisplayMode_GraphOnly", "그래프만"), EDCLyraStatDisplayMode::GraphOnly);
+	AddMode(LOCTEXT("PerfStatDisplayMode_TextAndGraph", "숫자와 그래프"), EDCLyraStatDisplayMode::TextAndGraph);
 }
 
 void UDCLyraSettingValueDiscrete_PerfStat::StoreInitial()

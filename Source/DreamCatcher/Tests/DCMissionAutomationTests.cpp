@@ -53,8 +53,8 @@ struct FFixture
 	FTestWorldWrapper World;
 	bool Start(FAutomationTestBase& Test)
 	{
-		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCMissionIsolatedAutomation")))
-		{ Test.AddError(TEXT("Use a separate unattended editor with -DCMissionIsolatedAutomation; saves no assets.")); return false; }
+		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
+		{ Test.AddError(TEXT("Use a separate unattended editor with -DCIsolatedTests; saves no assets.")); return false; }
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }
 		World.GetTestWorld()->GetWorldSettings()->DefaultGameMode = ADCR11ModeFixture::StaticClass();
 		if (!World.BeginPlayInTestWorld()) { World.ForwardErrorMessages(&Test); return false; }

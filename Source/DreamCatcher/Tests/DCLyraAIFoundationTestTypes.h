@@ -1,6 +1,8 @@
 // Unsaved native test fixtures; never use as production Blueprint parents.
 #pragma once
 
+#if WITH_TESTS
+
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "AI/DCLyraPlayerBotController.h"
@@ -46,3 +48,5 @@ public:
 	void StartFixtureCooldown();
 	bool IsAvailable() const { return bIsWeaponAvailable; }
 };
+
+#endif // WITH_TESTS

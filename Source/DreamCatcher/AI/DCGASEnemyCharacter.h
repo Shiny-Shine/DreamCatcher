@@ -33,6 +33,7 @@ public:
 	virtual void SetGenericTeamId(const FGenericTeamId& NewTeamID) override;
 	virtual FOnDCTeamIndexChangedDelegate* GetOnTeamIndexChangedDelegate() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void FellOutOfWorld(const class UDamageType& DamageType) override;
 
 	UFUNCTION(BlueprintPure, Category="Enemy|GAS")
 	UDCLyraHealthComponent* GetHealthComponent() const { return HealthComponent; }

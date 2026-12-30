@@ -34,9 +34,9 @@ struct FFixture
 
 	bool Start(FAutomationTestBase& Test)
 	{
-		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCInspectorDeathIsolatedAutomation")))
+		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 		{
-			Test.AddError(TEXT("Use an isolated unattended editor with -DCInspectorDeathIsolatedAutomation; no PIE or asset saves."));
+			Test.AddError(TEXT("Use an isolated unattended editor with -DCIsolatedTests; no PIE or asset saves."));
 			return false;
 		}
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }

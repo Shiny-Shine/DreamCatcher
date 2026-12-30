@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
+#include "Templates/SubclassOf.h"
 #include "DCDifficultyData.generated.h"
 
 class UGameplayEffect;
@@ -15,7 +16,40 @@ enum class EDCDifficulty : uint8
 	Hard UMETA(DisplayName="어려움")
 };
 
-/** Absolute base damage, before the existing hit-zone, distance and armor rules. */
+/** One player weapon that difficulty presets must provide values for. */
+USTRUCT(BlueprintType)
+struct DREAMCATCHER_API FDCDifficultyWeapon
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Weapon", meta=(DisplayName="무기 아이템"))
+	TSubclassOf<UDCInventoryItemDefinition> Item;
+	/** The GameplayEffect this weapon's fire ability applies; it identifies the weapon at hit time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Weapon", meta=(DisplayName="피해 효과"))
+	TSubclassOf<UGameplayEffect> DamageEffect;
+};
+
+/** One player weapon's values in one difficulty. */
+USTRUCT(BlueprintType)
+struct DREAMCATCHER_API FDCDifficultyWeaponValues
+{
+	GENERATED_BODY()
+
+	/** Must also be listed in the difficulty catalog's Weapons. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Weapon", meta=(DisplayName="무기 아이템"))
+	TSubclassOf<UDCInventoryItemDefinition> Item;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Weapon", meta=(ClampMin="0", DisplayName="피해"))
+	float Damage = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Weapon", meta=(ClampMin="0", DisplayName="시작 장전량"))
+	int32 LoadedAmmo = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Weapon", meta=(ClampMin="0", DisplayName="예비탄"))
+	int32 SpareAmmo = 0;
+};
+
+/**
+ * Absolute base damage, before the existing hit-zone, distance and armor rules.
+ * In story stages these values replace the Experience and weapon GameplayEffect base damage.
+ */
 USTRUCT(BlueprintType)
 struct DREAMCATCHER_API FDCDifficultyValues
 {
@@ -27,20 +61,12 @@ struct DREAMCATCHER_API FDCDifficultyValues
 	float BossLineDamage = 34.f;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Damage", meta=(ClampMin="0", DisplayName="보스 지면 피해"))
 	float BossGroundDamage = 50.f;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Damage", meta=(ClampMin="0", DisplayName="플레이어 SMG 피해"))
-	float PlayerSMGDamage = 40.f;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Damage", meta=(ClampMin="0", DisplayName="플레이어 권총 피해"))
-	float PlayerPistolDamage = 64.f;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Ammo", meta=(ClampMin="0", DisplayName="SMG 시작 장전량"))
-	int32 SMGLoadedAmmo = 30;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Ammo", meta=(ClampMin="0", DisplayName="SMG 예비탄"))
-	int32 SMGSpareAmmo = 120;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Ammo", meta=(ClampMin="0", DisplayName="권총 시작 장전량"))
-	int32 PistolLoadedAmmo = 12;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Ammo", meta=(ClampMin="0", DisplayName="권총 예비탄"))
-	int32 PistolSpareAmmo = 240;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Weapons", meta=(DisplayName="플레이어 무기", TitleProperty="Item"))
+	TArray<FDCDifficultyWeaponValues> PlayerWeapons;
 
-	bool Validate(int32 SMGCapacity, int32 PistolCapacity, FString& OutError) const;
+	const FDCDifficultyWeaponValues* FindWeapon(TSubclassOf<UDCInventoryItemDefinition> Item) const;
+	/** Requires exactly one row per catalog weapon, within that weapon's magazine capacity. */
+	bool Validate(TConstArrayView<FDCDifficultyWeapon> Weapons, FString& OutError) const;
 };
 
 /** Save edits here, then start a NEW story. A running story keeps its copied values. */
@@ -62,10 +88,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Presets") TObjectPtr<UDCDifficultyPreset> Easy;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Presets") TObjectPtr<UDCDifficultyPreset> Normal;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Presets") TObjectPtr<UDCDifficultyPreset> Hard;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Existing Weapons") TSubclassOf<UGameplayEffect> SMGDamageEffect;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Existing Weapons") TSubclassOf<UGameplayEffect> PistolDamageEffect;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Existing Weapons") TSubclassOf<UDCInventoryItemDefinition> SMGItem;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Existing Weapons") TSubclassOf<UDCInventoryItemDefinition> PistolItem;
+	/** Add a weapon here and one row for it in every preset; no code change is needed. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Weapons", meta=(DisplayName="플레이어 무기", TitleProperty="Item"))
+	TArray<FDCDifficultyWeapon> Weapons;
 
 	const UDCDifficultyPreset* GetPreset(EDCDifficulty Difficulty) const;
 	bool Validate(FString& OutError) const;

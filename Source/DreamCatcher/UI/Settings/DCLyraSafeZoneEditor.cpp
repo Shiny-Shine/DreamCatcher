@@ -81,8 +81,8 @@ FReply UDCLyraSafeZoneEditor::NativeOnMouseWheel(const FGeometry& InGeometry, co
 
 void UDCLyraSafeZoneEditor::HandleInputModeChanged(ECommonInputType InInputType)
 {
-	const FText KeyName = InInputType == ECommonInputType::Gamepad ? LOCTEXT("SafeZone_KeyToPress_Gamepad", "Left Stick") : LOCTEXT("SafeZone_KeyToPress_Mouse", "Mouse Wheel");
-	RichText_Default->SetText(FText::Format(LOCTEXT("SafeZoneEditorInstructions", "Use <text color=\"FFFFFFFF\" fontface=\"black\">{0}</> to adjust the corners so it lines up with the edges of your display."), KeyName));
+	const FText KeyName = InInputType == ECommonInputType::Gamepad ? LOCTEXT("SafeZone_KeyToPress_Gamepad", "왼쪽 스틱") : LOCTEXT("SafeZone_KeyToPress_Mouse", "마우스 휠");
+	RichText_Default->SetText(FText::Format(LOCTEXT("SafeZoneEditorInstructions", "<text color=\"FFFFFFFF\" fontface=\"black\">{0}</>로 모서리를 움직여 화면 가장자리에 맞추세요"), KeyName));
 }
 
 void UDCLyraSafeZoneEditor::HandleBackClicked()

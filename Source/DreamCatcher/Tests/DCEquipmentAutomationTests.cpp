@@ -63,9 +63,9 @@ bool FDCEquipmentQuickBarLifecycleTest::RunTest(const FString& Parameters)
 {
 	using namespace DCEquipmentTests;
 	// GameInstance setup touches process-wide engine delegates. Never run this in the user's open editor.
-	if (!FParse::Param(FCommandLine::Get(), TEXT("DCR5IsolatedAutomation")))
+	if (!FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		AddError(TEXT("Run in a separate UnrealEditor-Cmd process with -DCR5IsolatedAutomation; do not use an interactive editor session."));
+		AddError(TEXT("Run in a separate UnrealEditor-Cmd process with -DCIsolatedTests; do not use an interactive editor session."));
 		return false;
 	}
 	UClass* ItemClass = LoadClass<UDCInventoryItemDefinition>(nullptr, ItemClassPath);
@@ -246,9 +246,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCEquipmentTemplateOwnerLifecycleTest,
 
 bool FDCEquipmentTemplateOwnerLifecycleTest::RunTest(const FString& Parameters)
 {
-	if (!FParse::Param(FCommandLine::Get(), TEXT("DCR5IsolatedAutomation")))
+	if (!FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		AddError(TEXT("Run in a separate UnrealEditor-Cmd process with -DCR5IsolatedAutomation."));
+		AddError(TEXT("Run in a separate UnrealEditor-Cmd process with -DCIsolatedTests."));
 		return false;
 	}
 	FTestWorldWrapper Fixture;

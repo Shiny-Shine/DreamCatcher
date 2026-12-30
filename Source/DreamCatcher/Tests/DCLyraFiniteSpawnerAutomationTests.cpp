@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCLyraFiniteSpawnerTestTypes.h"
 
 #include "AbilitySystem/DCAbilitySystemComponent.h"
@@ -50,8 +52,10 @@ APawn* ADCR10FiniteFailureGameModeFixture::SpawnDefaultPawnAtTransform_Implement
 #if WITH_DEV_AUTOMATION_TESTS && WITH_EDITOR && WITH_SERVER_CODE
 
 #include "EngineUtils.h"
+#include "Character/DreamCatcherCharacter.h"
 #include "Components/ArrowComponent.h"
 #include "Components/SceneComponent.h"
+#include "GameFramework/DamageType.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/WorldSettings.h"
 #include "GameModes/DCLyraGameState.h"
@@ -66,7 +70,7 @@ APawn* ADCR10FiniteFailureGameModeFixture::SpawnDefaultPawnAtTransform_Implement
 
 struct FDCLyraFiniteSpawnerTestAccess
 {
-	static void Adopt(ADCEnemySpawner* Spawner, ADCR10FinitePawnFixture* Pawn, ADCLyraPlayerBotController* Bot)
+	static void Adopt(ADCEnemySpawner* Spawner, APawn* Pawn, ADCLyraPlayerBotController* Bot)
 	{
 		Spawner->bIsActive = true;
 		Spawner->OwnedLyraControllers.Add(Bot);
@@ -98,9 +102,9 @@ struct FFixture
 	TStrongObjectPtr<UDCR10Observer> Observer { NewObject<UDCR10Observer>() };
 	bool Start(FAutomationTestBase& Test)
 	{
-		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCR10FiniteLyraIsolatedAutomation")))
+		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 		{
-			Test.AddError(TEXT("Use a separate unattended editor with -DCR10FiniteLyraIsolatedAutomation; saves no assets."));
+			Test.AddError(TEXT("Use a separate unattended editor with -DCIsolatedTests; saves no assets."));
 			return false;
 		}
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }
@@ -269,6 +273,39 @@ bool FDCFiniteUnexpectedRemovalTest::RunTest(const FString&)
 	TestEqual(TEXT("No fake kill/complete"), F.Observer->Encounters, 0);
 	TestTrue(TEXT("Orphan controller removed"), Gone(Bot));
 	TestTrue(TEXT("Orphan state removed"), Gone(PS));
+	return !HasAnyErrors();
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCFiniteFallTest, "DreamCatcher.R10.LyraAI.FiniteSpawner.FallOutOfWorldIsAKill",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FDCFiniteFallTest::RunTest(const FString&)
+{
+	using namespace DCLyraFiniteSpawnerTests;
+	FFixture F; if (!F.Start(*this)) { return false; }
+	auto* S = F.Spawner(); if (!TestNotNull(TEXT("Spawner"), S)) { return false; }
+	// The real character class owns the fall rule; the pawn fixture above does not.
+	auto* Bot = F.Spawn<ADCLyraPlayerBotController>();
+	auto* Pawn = F.Spawn<ADreamCatcherCharacter>();
+	auto* PS = Bot ? Bot->GetPlayerState<ADCPlayerState>() : nullptr;
+	if (!TestNotNull(TEXT("Bot"), Bot) || !TestNotNull(TEXT("Character"), Pawn) || !TestNotNull(TEXT("PlayerState"), PS)) { return false; }
+	auto* ASC = CastChecked<UDCAbilitySystemComponent>(PS->GetAbilitySystemComponent());
+	Bot->Possess(Pawn);
+	ASC->InitAbilityActorInfo(PS, Pawn);
+	ASC->GiveAbility(FGameplayAbilitySpec(UDCR10DeathFixture::StaticClass(), 1));
+	Pawn->GetHealthComponent()->InitializeWithAbilitySystem(ASC);
+	FDCLyraFiniteSpawnerTestAccess::Adopt(S, Pawn, Bot);
+	auto* E = F.Encounter(S); if (!TestNotNull(TEXT("Encounter"), E)) { return false; }
+	E->StartEncounter();
+	const UDamageType* FallDamage = GetDefault<UDamageType>();
+	Pawn->FellOutOfWorld(*FallDamage);
+	TestTrue(TEXT("Fall starts the normal death"), Pawn->GetHealthComponent()->IsDeadOrDying());
+	TestFalse(TEXT("Bot is not destroyed by the engine fallback"), Gone(Pawn));
+	Pawn->FellOutOfWorld(*FallDamage);
+	TestEqual(TEXT("Kill counted once"), F.Observer->Clears, 1);
+	F.World.TickTestWorld(.001f); F.World.TickTestWorld(.10f); F.World.TickTestWorld(.02f); F.World.TickTestWorld(.20f);
+	TestFalse(TEXT("Fall does not fail the spawner"), S->HasSpawnFailure());
+	TestFalse(TEXT("Fall does not fail the encounter"), E->HasEncounterFailure());
+	TestEqual(TEXT("Encounter completes once"), F.Observer->Encounters, 1);
 	return !HasAnyErrors();
 }
 
@@ -487,3 +524,5 @@ bool FDCFiniteProximityValidationTest::RunTest(const FString&)
 }
 
 #endif
+
+#endif // WITH_TESTS

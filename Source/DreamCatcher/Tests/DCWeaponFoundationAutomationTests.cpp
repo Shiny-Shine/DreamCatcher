@@ -26,9 +26,9 @@ namespace DCWeaponFoundationTests
 bool StartWorld(FAutomationTestBase& Test, FTestWorldWrapper& Fixture)
 {
 	// GameInstance setup touches process-wide delegates. Use a separate process, never the user's open editor.
-	if (!FParse::Param(FCommandLine::Get(), TEXT("DCWeaponIsolatedAutomation")))
+	if (!FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		Test.AddError(TEXT("Run in a separate UnrealEditor-Cmd process with -DCWeaponIsolatedAutomation."));
+		Test.AddError(TEXT("Run in a separate UnrealEditor-Cmd process with -DCIsolatedTests."));
 		return false;
 	}
 	if (!Fixture.CreateTestWorld(EWorldType::Game))

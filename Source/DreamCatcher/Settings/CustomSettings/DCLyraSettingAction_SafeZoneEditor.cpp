@@ -16,8 +16,8 @@ UDCLyraSettingAction_SafeZoneEditor::UDCLyraSettingAction_SafeZoneEditor()
 {
 	SafeZoneValueSetting = NewObject<UDCLyraSettingValueScalarDynamic_SafeZoneValue>();
 	SafeZoneValueSetting->SetDevName(TEXT("SafeZoneValue"));
-	SafeZoneValueSetting->SetDisplayName(LOCTEXT("SafeZoneValue_Name", "Safe Zone Value"));
-	SafeZoneValueSetting->SetDescriptionRichText(LOCTEXT("SafeZoneValue_Description", "The safezone area percentage."));
+	SafeZoneValueSetting->SetDisplayName(LOCTEXT("SafeZoneValue_Name", "안전 영역 크기"));
+	SafeZoneValueSetting->SetDescriptionRichText(LOCTEXT("SafeZoneValue_Description", "안전 영역의 비율입니다."));
 	SafeZoneValueSetting->SetDefaultValue(0.0f);
 	SafeZoneValueSetting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetSafeZone));
 	SafeZoneValueSetting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetSafeZone));

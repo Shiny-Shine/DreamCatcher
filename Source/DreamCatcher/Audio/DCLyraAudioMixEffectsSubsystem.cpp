@@ -2,7 +2,6 @@
 
 
 #include "Audio/DCLyraAudioMixEffectsSubsystem.h"
-#include "DCLyraRuntimeDiagnostics.h"
 
 #include "AudioMixerBlueprintLibrary.h"
 #include "AudioModulationStatics.h"
@@ -37,12 +36,6 @@ void UDCLyraAudioMixEffectsSubsystem::Deinitialize()
 
 bool UDCLyraAudioMixEffectsSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 {
-	// DC migration-only: preserve the original body below; enable only in isolated diagnostics.
-	if (!DCLyraRuntimeDiagnostics::IsEnabled())
-	{
-		return false;
-	}
-
 	bool bShouldCreateSubsystem = Super::ShouldCreateSubsystem(Outer);
 
 	if (Outer)

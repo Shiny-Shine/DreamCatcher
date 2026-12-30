@@ -45,8 +45,8 @@ void UDCLyraSettingValueDiscrete_Language::OnApply()
 	{
 		Messaging->ShowConfirmation(
 			UCommonGameDialogDescriptor::CreateConfirmationOk(
-			LOCTEXT("WarningLanguage_Title", "Language Changed"),
-			LOCTEXT("WarningLanguage_Message", "You will need to restart the game completely for all language related changes to take effect.")
+			LOCTEXT("WarningLanguage_Title", "언어 변경"),
+			LOCTEXT("WarningLanguage_Message", "바꾼 언어를 모두 적용하려면 게임을 완전히 다시 시작해야 합니다.")
 			)
 		);
 	}
@@ -140,7 +140,7 @@ TArray<FText> UDCLyraSettingValueDiscrete_Language::GetDiscreteOptions() const
 			if (ensure(SystemDefaultCulture))
 			{
 				const FString& DefaultCultureDisplayName = SystemDefaultCulture->GetDisplayName();
-				FText LocalizedSystemDefault = FText::Format(LOCTEXT("SystemDefaultLanguage", "System Default ({0})"), FText::FromString(DefaultCultureDisplayName));
+				FText LocalizedSystemDefault = FText::Format(LOCTEXT("SystemDefaultLanguage", "시스템 기본값 ({0})"), FText::FromString(DefaultCultureDisplayName));
 
 				Options.Add(MoveTemp(LocalizedSystemDefault));
 			}

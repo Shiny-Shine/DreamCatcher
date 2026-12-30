@@ -181,7 +181,7 @@ TArray<FDCRadarMarker> UDCRadarWidget::GetRadarMarkers() const
 	FDCRadarMarker Player;
 	Player.Center = FVector2D(Diameter / 2.f);
 	Player.SizePixels = PlayerIconSize;
-	Player.ActorPath = Pawn->GetPathName();
+	Player.Actor = Pawn;
 	Player.RotationDegrees = PlayerIconRotationDegrees;
 	Result.Add(Player);
 	for (const TWeakObjectPtr<APawn>& Weak : Candidates)
@@ -190,7 +190,7 @@ TArray<FDCRadarMarker> UDCRadarWidget::GetRadarMarkers() const
 		FDCRadarMarker Marker;
 		if (IsEnemy(Candidate) && ProjectOffset(Candidate->GetActorLocation() - Origin, Yaw, EDCRadarMarkerKind::Enemy, Marker))
 		{
-			Marker.ActorPath = Candidate->GetPathName();
+			Marker.Actor = Candidate;
 			Result.Add(MoveTemp(Marker));
 		}
 	}
@@ -199,8 +199,8 @@ TArray<FDCRadarMarker> UDCRadarWidget::GetRadarMarkers() const
 		FDCRadarMarker Marker;
 		if (ProjectOffset(Component->GetComponentLocation() - Origin, Yaw, EDCRadarMarkerKind::Objective, Marker))
 		{
-			Marker.ActorPath = Component->GetOwner()->GetPathName();
-			Marker.ComponentPath = Component->GetPathName();
+			Marker.Actor = Component->GetOwner();
+			Marker.Component = Component;
 			Result.Add(MoveTemp(Marker));
 		}
 	}
@@ -326,7 +326,7 @@ int32 UDCRadarWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Geome
 			if (!MarkerData.IsEmpty()) { MarkerData += TEXT(","); }
 			MarkerData += FString::Printf(TEXT("{\"kind\":%d,\"center\":[%.6f,%.6f],\"size\":%.6f,\"clamped\":%s,\"actor\":\"%s\",\"component\":\"%s\"}"),
 				static_cast<int32>(Marker.Kind), Marker.Center.X, Marker.Center.Y, Marker.SizePixels,
-				Marker.bClamped ? TEXT("true") : TEXT("false"), *Escape(Marker.ActorPath), *Escape(Marker.ComponentPath));
+				Marker.bClamped ? TEXT("true") : TEXT("false"), *Escape(GetPathNameSafe(Marker.Actor.Get())), *Escape(GetPathNameSafe(Marker.Component.Get())));
 		}
 		UE_LOG(LogTemp, Display, TEXT("DCRADAR_PAINT {\"frame\":%llu,\"world\":\"%s\",\"widget\":\"%s\",\"local_size\":[%.6f,%.6f],\"parent_canvas_size\":[%.6f,%.6f],\"canvas_position\":[%.6f,%.6f],\"absolute_origin\":[%.6f,%.6f],\"pixel_size\":[%.6f,%.6f],\"camera_yaw\":%.6f,\"draw_count\":%d,\"markers\":[%s]}"),
 			GFrameCounter, *Escape(GetWorld()->GetPathName()), *Escape(GetPathName()), Allocated.X, Allocated.Y,

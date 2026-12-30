@@ -57,19 +57,13 @@ UDCRadarWidget* UDCStageOverlayWidget::FindOwningHUDRadar() const
 {
 	// The extension widget belongs to this HUD's WidgetTree. Never enumerate
 	// unrelated/dormant widgets retained by another world or local player.
-	static const FString HUDClassPath(TEXT("/Game/DreamCatcher/Blueprints/UI/HUD/W_ShooterHUDLayout.W_ShooterHUDLayout_C"));
+	// The HUD is recognized by owning a radar, so moving or renaming its asset cannot break this.
 	for (UObject* Outer = GetOuter(); Outer; Outer = Outer->GetOuter())
 	{
 		UUserWidget* HUD = Cast<UUserWidget>(Outer);
 		if (!HUD || HUD->GetWorld() != GetWorld() || HUD->GetOwningPlayer() != GetOwningPlayer()) { continue; }
-		bool bSourceHUD = false;
-		for (const UClass* Class = HUD->GetClass(); Class; Class = Class->GetSuperClass())
-		{
-			if (Class->GetPathName() == HUDClassPath) { bSourceHUD = true; break; }
-		}
-		if (!bSourceHUD) { continue; }
 		UDCRadarWidget* Radar = Cast<UDCRadarWidget>(HUD->GetWidgetFromName(TEXT("Radar")));
-		return IsValid(Radar) && Radar->GetWorld() == GetWorld() && Radar->GetOwningPlayer() == GetOwningPlayer() ? Radar : nullptr;
+		if (IsValid(Radar) && Radar->GetWorld() == GetWorld() && Radar->GetOwningPlayer() == GetOwningPlayer()) { return Radar; }
 	}
 	return nullptr;
 }

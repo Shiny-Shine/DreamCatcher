@@ -237,18 +237,26 @@ void ADreamCatcherCharacter::RefreshGASAimMode(bool bForceBroadcast)
 
 void ADreamCatcherCharacter::FellOutOfWorld(const UDamageType& DamageType)
 {
-	if (IsPlayerControlled() && HealthComponent)
+	// Lyra behavior for players and bots alike: a fall is a normal death. Armor and
+	// immunity cannot prevent it, and a spawner counts a fallen bot as a kill
+	// instead of an unexpected removal that would fail the stage.
+	if (HealthComponent)
 	{
-		// Reuse Lyra's fall-death effect so armor/immunity cannot bypass death,
-		// and the existing death ability and stage-failure flow run normally.
 		if (HasAuthority())
 		{
 			HealthComponent->DamageSelfDestruct(/*bFellOutOfWorld=*/ true);
 		}
-		return;
+		if (HealthComponent->IsDeadOrDying())
+		{
+			return; // The death ability owns the remaining lifetime.
+		}
+	}
+	if (IsPlayerControlled())
+	{
+		return; // Not initialized yet; the engine asks again while the pawn is below KillZ.
 	}
 
-	// Inspector bots share this character base; preserve their engine behavior.
+	// A bot that cannot die through its ability system must not fall forever.
 	Super::FellOutOfWorld(DamageType);
 }
 

@@ -140,7 +140,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 {
 	UGameSettingCollection* Screen = NewObject<UGameSettingCollection>();
 	Screen->SetDevName(TEXT("VideoCollection"));
-	Screen->SetDisplayName(LOCTEXT("VideoCollection_Name", "Video"));
+	Screen->SetDisplayName(LOCTEXT("VideoCollection_Name", "화면"));
 	Screen->Initialize(InLocalPlayer);
 
 	UGameSettingValueDiscreteDynamic_Enum* WindowModeSetting = nullptr;
@@ -158,21 +158,21 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 	{
 		UGameSettingCollection* Display = NewObject<UGameSettingCollection>();
 		Display->SetDevName(TEXT("DisplayCollection"));
-		Display->SetDisplayName(LOCTEXT("DisplayCollection_Name", "Display"));
+		Display->SetDisplayName(LOCTEXT("DisplayCollection_Name", "디스플레이"));
 		Screen->AddSetting(Display);
 
 		//----------------------------------------------------------------------------------
 		{
 			UGameSettingValueDiscreteDynamic_Enum* Setting = NewObject<UGameSettingValueDiscreteDynamic_Enum>();
 			Setting->SetDevName(TEXT("WindowMode"));
-			Setting->SetDisplayName(LOCTEXT("WindowMode_Name", "Window Mode"));
-			Setting->SetDescriptionRichText(LOCTEXT("WindowMode_Description", "In Windowed mode you can interact with other windows more easily, and drag the edges of the window to set the size. In Windowed Fullscreen mode you can easily switch between applications. In Fullscreen mode you cannot interact with other windows as easily, but the game will run slightly faster."));
+			Setting->SetDisplayName(LOCTEXT("WindowMode_Name", "창 모드"));
+			Setting->SetDescriptionRichText(LOCTEXT("WindowMode_Description", "창 모드에서는 창 크기를 자유롭게 바꾸고 다른 창을 함께 쓰기 편합니다. 테두리 없는 전체 화면에서는 다른 프로그램으로 쉽게 전환할 수 있습니다. 전체 화면은 다른 창을 쓰기 불편하지만 게임이 조금 더 빠르게 실행됩니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetFullscreenMode));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetFullscreenMode));
-			Setting->AddEnumOption(EWindowMode::Fullscreen, LOCTEXT("WindowModeFullscreen", "Fullscreen"));
-			Setting->AddEnumOption(EWindowMode::WindowedFullscreen, LOCTEXT("WindowModeWindowedFullscreen", "Windowed Fullscreen"));
-			Setting->AddEnumOption(EWindowMode::Windowed, LOCTEXT("WindowModeWindowed", "Windowed"));
+			Setting->AddEnumOption(EWindowMode::Fullscreen, LOCTEXT("WindowModeFullscreen", "전체 화면"));
+			Setting->AddEnumOption(EWindowMode::WindowedFullscreen, LOCTEXT("WindowModeWindowedFullscreen", "테두리 없는 전체 화면"));
+			Setting->AddEnumOption(EWindowMode::Windowed, LOCTEXT("WindowModeWindowed", "창 모드"));
 
 			Setting->AddEditCondition(FWhenPlatformHasTrait::KillIfMissing(TAG_Platform_Trait_SupportsWindowedMode, TEXT("Platform does not support window mode")));
 
@@ -185,8 +185,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 #if SUPPORTS_DISPLAY_SETTING
 			UDCLyraSettingValueDiscrete_Display* Setting = NewObject<UDCLyraSettingValueDiscrete_Display>();
 			Setting->SetDevName(TEXT("Display"));
-			Setting->SetDisplayName(LOCTEXT("Display_Name", "Display"));
-			Setting->SetDescriptionRichText(LOCTEXT("Display_Description", "The display on which the window should be displayed."));
+			Setting->SetDisplayName(LOCTEXT("Display_Name", "모니터"));
+			Setting->SetDescriptionRichText(LOCTEXT("Display_Description", "게임 창을 표시할 모니터입니다."));
 
 			Display->AddSetting(Setting);
 			DisplaySetting = Setting;
@@ -196,8 +196,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UDCLyraSettingValueDiscrete_Resolution* Setting = NewObject<UDCLyraSettingValueDiscrete_Resolution>();
 			Setting->SetDevName(TEXT("Resolution"));
-			Setting->SetDisplayName(LOCTEXT("Resolution_Name", "Resolution"));
-			Setting->SetDescriptionRichText(LOCTEXT("Resolution_Description", "Display Resolution determines the size of the window in Windowed mode. In Fullscreen mode, Display Resolution determines the graphics card output resolution, which can result in black bars depending on monitor and graphics card. Display Resolution is inactive in Windowed Fullscreen mode."));
+			Setting->SetDisplayName(LOCTEXT("Resolution_Name", "해상도"));
+			Setting->SetDescriptionRichText(LOCTEXT("Resolution_Description", "창 모드에서는 창의 크기를, 전체 화면에서는 출력 해상도를 정합니다. 전체 화면에서는 모니터에 따라 검은 여백이 생길 수 있습니다. 테두리 없는 전체 화면에서는 바꿀 수 없습니다."));
 
 			Setting->AddEditDependency(WindowModeSetting);
 			Setting->AddEditCondition(FWhenPlatformHasTrait::KillIfMissing(TAG_Platform_Trait_SupportsWindowedMode, TEXT("Platform does not support window mode")));
@@ -205,7 +205,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 			{
 				if (WindowModeSetting->GetValue<EWindowMode::Type>() == EWindowMode::WindowedFullscreen)
 				{
-					InOutEditState.Disable(LOCTEXT("ResolutionWindowedFullscreen_Disabled", "When the Window Mode is set to <strong>Windowed Fullscreen</>, the resolution must match the native desktop resolution."));
+					InOutEditState.Disable(LOCTEXT("ResolutionWindowedFullscreen_Disabled", "<strong>테두리 없는 전체 화면</>에서는 바탕 화면 해상도를 그대로 사용합니다."));
 				}
 			}));
 
@@ -282,23 +282,23 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 	{
 		UGameSettingCollection* Graphics = NewObject<UGameSettingCollection>();
 		Graphics->SetDevName(TEXT("GraphicsCollection"));
-		Graphics->SetDisplayName(LOCTEXT("GraphicsCollection_Name", "Graphics"));
+		Graphics->SetDisplayName(LOCTEXT("GraphicsCollection_Name", "그래픽"));
 		Screen->AddSetting(Graphics);
 
 		//----------------------------------------------------------------------------------
 		{
 			UGameSettingValueDiscreteDynamic_Enum* Setting = NewObject<UGameSettingValueDiscreteDynamic_Enum>();
 			Setting->SetDevName(TEXT("ColorBlindMode"));
-			Setting->SetDisplayName(LOCTEXT("ColorBlindMode_Name", "Color Blind Mode"));
-			Setting->SetDescriptionRichText(LOCTEXT("ColorBlindMode_Description", "Using the provided images, test out the different color blind modes to find a color correction that works best for you."));
+			Setting->SetDisplayName(LOCTEXT("ColorBlindMode_Name", "색각 보정"));
+			Setting->SetDescriptionRichText(LOCTEXT("ColorBlindMode_Description", "아래 예시 이미지를 보면서 가장 구분하기 쉬운 보정 방식을 고르세요."));
 			
 			Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetColorBlindMode));
 			Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetColorBlindMode));
 			Setting->SetDefaultValue(GetDefault<UDCSettingsShared>()->GetColorBlindMode());
-			Setting->AddEnumOption(EColorBlindMode::Off, LOCTEXT("ColorBlindRotatorSettingOff", "Off"));
-			Setting->AddEnumOption(EColorBlindMode::Deuteranope, LOCTEXT("ColorBlindRotatorSettingDeuteranope", "Deuteranope"));
-			Setting->AddEnumOption(EColorBlindMode::Protanope, LOCTEXT("ColorBlindRotatorSettingProtanope", "Protanope"));
-			Setting->AddEnumOption(EColorBlindMode::Tritanope, LOCTEXT("ColorBlindRotatorSettingTritanope", "Tritanope"));
+			Setting->AddEnumOption(EColorBlindMode::Off, LOCTEXT("ColorBlindRotatorSettingOff", "끔"));
+			Setting->AddEnumOption(EColorBlindMode::Deuteranope, LOCTEXT("ColorBlindRotatorSettingDeuteranope", "녹색각 이상"));
+			Setting->AddEnumOption(EColorBlindMode::Protanope, LOCTEXT("ColorBlindRotatorSettingProtanope", "적색각 이상"));
+			Setting->AddEnumOption(EColorBlindMode::Tritanope, LOCTEXT("ColorBlindRotatorSettingTritanope", "청색각 이상"));
 
 			Setting->AddEditCondition(FWhenPlayingAsPrimaryPlayer::Get());
 
@@ -308,8 +308,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 			Setting->SetDevName(TEXT("ColorBlindStrength"));
-			Setting->SetDisplayName(LOCTEXT("ColorBlindStrength_Name", "Color Blind Strength"));
-			Setting->SetDescriptionRichText(LOCTEXT("ColorBlindStrength_Description", "Using the provided images, test out the different strengths to find a color correction that works best for you."));
+			Setting->SetDisplayName(LOCTEXT("ColorBlindStrength_Name", "색각 보정 강도"));
+			Setting->SetDescriptionRichText(LOCTEXT("ColorBlindStrength_Description", "아래 예시 이미지를 보면서 가장 구분하기 쉬운 강도를 고르세요."));
 
 			Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetColorBlindStrength));
 			Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetColorBlindStrength));
@@ -327,8 +327,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueScalarDynamic* Setting = NewObject<UGameSettingValueScalarDynamic>();
 			Setting->SetDevName(TEXT("Brightness"));
-			Setting->SetDisplayName(LOCTEXT("Brightness_Name", "Brightness"));
-			Setting->SetDescriptionRichText(LOCTEXT("Brightness_Description", "Adjusts the brightness."));
+			Setting->SetDisplayName(LOCTEXT("Brightness_Name", "밝기"));
+			Setting->SetDescriptionRichText(LOCTEXT("Brightness_Description", "화면 밝기를 조절합니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetDisplayGamma));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetDisplayGamma));
@@ -348,8 +348,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Bool* Setting = NewObject<UGameSettingValueDiscreteDynamic_Bool>();
 			Setting->SetDevName(TEXT("AllowHDR"));
-			Setting->SetDisplayName(LOCTEXT("AllowHDR_Name", "Allow HDR"));
-			Setting->SetDescriptionRichText(LOCTEXT("AllowHDR_Description", "Allow HDR if the display is capable of HDR output."));
+			Setting->SetDisplayName(LOCTEXT("AllowHDR_Name", "HDR 사용"));
+			Setting->SetDescriptionRichText(LOCTEXT("AllowHDR_Description", "모니터가 지원하면 HDR로 출력합니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(IsHDREnabled));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetHDREnabled));
@@ -367,8 +367,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Bool* Setting = NewObject<UGameSettingValueDiscreteDynamic_Bool>();
 			Setting->SetDevName(TEXT("HDRUseCalibration"));
-			Setting->SetDisplayName(LOCTEXT("HDRUseCalibration_Name", "HDR Use Calibration"));
-			Setting->SetDescriptionRichText(LOCTEXT("HDRUseCalibration_Description", "Use calibration for HDR, which can be more accurate than OS information."));
+			Setting->SetDisplayName(LOCTEXT("HDRUseCalibration_Name", "HDR 보정값 사용"));
+			Setting->SetDescriptionRichText(LOCTEXT("HDRUseCalibration_Description", "운영체제 정보보다 정확할 수 있는 직접 보정한 값을 사용합니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(IsHDRCalibrationUsed));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetHDRCalibrationUsed));
@@ -384,9 +384,9 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UDCLyraSettingAction_HDRCalibrationEditor* Setting = NewObject<UDCLyraSettingAction_HDRCalibrationEditor>();
 			Setting->SetDevName(TEXT("HDRCalibrationEditor"));
-			Setting->SetDisplayName(LOCTEXT("HDRCalibrationEditor_Name", "HDR Calibration"));
-			Setting->SetDescriptionRichText(LOCTEXT("HDRCalibrationEditor_Description", "Calibrate HDR for the display."));
-			Setting->SetActionText(LOCTEXT("HDRCalibration_Action", "Calibrate HDR Display"));
+			Setting->SetDisplayName(LOCTEXT("HDRCalibrationEditor_Name", "HDR 보정"));
+			Setting->SetDescriptionRichText(LOCTEXT("HDRCalibrationEditor_Description", "모니터에 맞게 HDR을 보정합니다."));
+			Setting->SetActionText(LOCTEXT("HDRCalibration_Action", "HDR 화면 보정"));
 			Setting->SetNamedAction(GameSettings_Action_CalibrateHDR);
 
 			Setting->AddEditDependency(AllowHDRSetting);
@@ -398,7 +398,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 					// TODO: Query HDR status of the game viewport and call RefreshEditableState on this setting as necessary.
 					if (!IsHDREnabled())
 					{
-						InOutEditState.Disable(LOCTEXT("HDRNeededForCalibration", "Calibration needs HDR display output to be enabled and active."));
+						InOutEditState.Disable(LOCTEXT("HDRNeededForCalibration", "HDR 출력이 켜져 있어야 보정할 수 있습니다."));
 					}
 				}));
 
@@ -410,8 +410,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueScalarDynamic* Setting = NewObject<UGameSettingValueScalarDynamic>();
 			Setting->SetDevName(TEXT("HDRPaperWhite"));
-			Setting->SetDisplayName(LOCTEXT("HDRPaperWhite_Name", "HDR Paper White"));
-			Setting->SetDescriptionRichText(LOCTEXT("HDRPaperWhite_Description", "Adjusts the HDR paper white value. 203 nits is ideal for dim environments. You may want to increase if your environment is brightly lit."));
+			Setting->SetDisplayName(LOCTEXT("HDRPaperWhite_Name", "HDR 흰색 밝기"));
+			Setting->SetDescriptionRichText(LOCTEXT("HDRPaperWhite_Description", "HDR에서 흰색의 밝기를 조절합니다. 어두운 곳에서는 203니트가 알맞고, 밝은 곳에서는 더 높여 보세요."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetHDRPaperWhiteNits));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetHDRPaperWhiteNits));
@@ -428,9 +428,9 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UDCLyraSettingAction_SafeZoneEditor* Setting = NewObject<UDCLyraSettingAction_SafeZoneEditor>();
 			Setting->SetDevName(TEXT("SafeZone"));
-			Setting->SetDisplayName(LOCTEXT("SafeZone_Name", "Safe Zone"));
-			Setting->SetDescriptionRichText(LOCTEXT("SafeZone_Description", "Set the UI safe zone for the platform."));
-			Setting->SetActionText(LOCTEXT("SafeZone_Action", "Set Safe Zone"));
+			Setting->SetDisplayName(LOCTEXT("SafeZone_Name", "안전 영역"));
+			Setting->SetDescriptionRichText(LOCTEXT("SafeZone_Description", "화면 가장자리에서 UI를 얼마나 띄울지 정합니다."));
+			Setting->SetActionText(LOCTEXT("SafeZone_Action", "안전 영역 설정"));
 			Setting->SetNamedAction(GameSettings_Action_EditSafeZone);
 
 			Setting->AddEditCondition(FWhenPlayingAsPrimaryPlayer::Get());
@@ -454,7 +454,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 	{
 		UGameSettingCollection* GraphicsQuality = NewObject<UGameSettingCollection>();
 		GraphicsQuality->SetDevName(TEXT("GraphicsQuality"));
-		GraphicsQuality->SetDisplayName(LOCTEXT("GraphicsQuality_Name", "Graphics Quality"));
+		GraphicsQuality->SetDisplayName(LOCTEXT("GraphicsQuality_Name", "그래픽 품질"));
 		Screen->AddSetting(GraphicsQuality);
 
 		UGameSetting* AutoSetQuality = nullptr;
@@ -465,8 +465,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 			// Console-style device profile selection
 			UGameSettingValueDiscreteDynamic* Setting = NewObject<UGameSettingValueDiscreteDynamic>();
 			Setting->SetDevName(TEXT("DeviceProfileSuffix"));
-			Setting->SetDisplayName(LOCTEXT("DeviceProfileSuffix_Name", "Quality Presets"));
-			Setting->SetDescriptionRichText(LOCTEXT("DeviceProfileSuffix_Description", "Choose between different quality presets to make a trade off between quality and speed."));
+			Setting->SetDisplayName(LOCTEXT("DeviceProfileSuffix_Name", "품질 프리셋"));
+			Setting->SetDescriptionRichText(LOCTEXT("DeviceProfileSuffix_Description", "화질과 속도 중 무엇을 우선할지 고릅니다."));
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetDesiredDeviceProfileQualitySuffix));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetDesiredDeviceProfileQualitySuffix));
 
@@ -494,8 +494,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 			MobileFPSType = Setting;
 
 			Setting->SetDevName(TEXT("FrameRateLimit_Mobile"));
-			Setting->SetDisplayName(LOCTEXT("FrameRateLimit_Mobile_Name", "Frame Rate Limit"));
-			Setting->SetDescriptionRichText(LOCTEXT("FrameRateLimit_Mobile_Description", "Select a desired framerate. Use this to fine tune performance on your device."));
+			Setting->SetDisplayName(LOCTEXT("FrameRateLimit_Mobile_Name", "최대 프레임"));
+			Setting->SetDescriptionRichText(LOCTEXT("FrameRateLimit_Mobile_Description", "원하는 프레임을 고릅니다. 기기 성능에 맞게 조절하세요."));
 
 			Setting->AddEditCondition(MakeShared<FGameSettingEditCondition_FramePacingMode>(EDCLyraFramePacingMode::MobileStyle));
 
@@ -506,11 +506,11 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingAction* Setting = NewObject<UGameSettingAction>();
 			Setting->SetDevName(TEXT("AutoSetQuality"));
-			Setting->SetDisplayName(LOCTEXT("AutoSetQuality_Name", "Auto-Set Quality"));
-			Setting->SetDescriptionRichText(LOCTEXT("AutoSetQuality_Description", "Automatically configure the graphics quality options based on a benchmark of the hardware."));
+			Setting->SetDisplayName(LOCTEXT("AutoSetQuality_Name", "품질 자동 설정"));
+			Setting->SetDescriptionRichText(LOCTEXT("AutoSetQuality_Description", "PC 성능을 측정해 그래픽 품질을 자동으로 맞춥니다."));
 
 			Setting->SetDoesActionDirtySettings(true);
-			Setting->SetActionText(LOCTEXT("AutoSetQuality_Action", "Auto-Set"));
+			Setting->SetActionText(LOCTEXT("AutoSetQuality_Action", "자동 설정"));
 			Setting->SetCustomAction([](ULocalPlayer* LocalPlayer)
 			{
 				const UDCLyraPlatformSpecificRenderingSettings* PlatformSettings = UDCLyraPlatformSpecificRenderingSettings::Get();
@@ -554,8 +554,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UDCLyraSettingValueDiscrete_OverallQuality* Setting = NewObject<UDCLyraSettingValueDiscrete_OverallQuality>();
 			Setting->SetDevName(TEXT("GraphicsQualityPresets"));
-			Setting->SetDisplayName(LOCTEXT("GraphicsQualityPresets_Name", "Quality Presets"));
-			Setting->SetDescriptionRichText(LOCTEXT("GraphicsQualityPresets_Description", "Quality Preset allows you to adjust multiple video options at once. Try a few options to see what fits your preference and device's performance."));
+			Setting->SetDisplayName(LOCTEXT("GraphicsQualityPresets_Name", "품질 프리셋"));
+			Setting->SetDescriptionRichText(LOCTEXT("GraphicsQualityPresets_Description", "여러 그래픽 옵션을 한 번에 바꿉니다. 몇 가지를 시험해 보고 PC 성능에 맞는 값을 고르세요."));
 
 			Setting->AddEditDependency(AutoSetQuality);
 
@@ -575,8 +575,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueScalarDynamic* Setting = NewObject<UGameSettingValueScalarDynamic>();
 			Setting->SetDevName(TEXT("ResolutionScale"));
-			Setting->SetDisplayName(LOCTEXT("ResolutionScale_Name", "3D Resolution"));
-			Setting->SetDescriptionRichText(LOCTEXT("ResolutionScale_Description", "3D resolution determines the resolution that objects are rendered in game, but does not affect the main menu.  Lower resolutions can significantly increase frame rate."));
+			Setting->SetDisplayName(LOCTEXT("ResolutionScale_Name", "3D 해상도"));
+			Setting->SetDescriptionRichText(LOCTEXT("ResolutionScale_Description", "게임 속 3D 화면을 그리는 해상도입니다. 메인 메뉴에는 영향이 없습니다. 낮추면 프레임이 크게 오를 수 있습니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetResolutionScaleNormalized));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetResolutionScaleNormalized));
@@ -595,15 +595,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 			Setting->SetDevName(TEXT("GlobalIlluminationQuality"));
-			Setting->SetDisplayName(LOCTEXT("GlobalIlluminationQuality_Name", "Global Illumination"));
-			Setting->SetDescriptionRichText(LOCTEXT("GlobalIlluminationQuality_Description", "Global Illumination controls the quality of dynamically calculated indirect lighting bounces, sky shadowing and Ambient Occlusion. Settings of 'High' and above use more accurate ray tracing methods to solve lighting, but can reduce performance."));
+			Setting->SetDisplayName(LOCTEXT("GlobalIlluminationQuality_Name", "전역 조명"));
+			Setting->SetDescriptionRichText(LOCTEXT("GlobalIlluminationQuality_Description", "반사되어 퍼지는 빛과 하늘 그림자의 품질입니다. '높음'부터는 더 정확한 레이 트레이싱을 사용해 프레임이 낮아질 수 있습니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetGlobalIlluminationQuality));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetGlobalIlluminationQuality));
-			Setting->AddOption(0, LOCTEXT("VisualEffectQualityLow", "Low"));
-			Setting->AddOption(1, LOCTEXT("VisualEffectQualityMedium", "Medium"));
-			Setting->AddOption(2, LOCTEXT("VisualEffectQualityHigh", "High"));
-			Setting->AddOption(3, LOCTEXT("VisualEffectQualityEpic", "Epic"));
+			Setting->AddOption(0, LOCTEXT("VisualEffectQualityLow", "낮음"));
+			Setting->AddOption(1, LOCTEXT("VisualEffectQualityMedium", "보통"));
+			Setting->AddOption(2, LOCTEXT("VisualEffectQualityHigh", "높음"));
+			Setting->AddOption(3, LOCTEXT("VisualEffectQualityEpic", "최고"));
 
 			Setting->AddEditDependency(AutoSetQuality);
 			Setting->AddEditDependency(GraphicsQualityPresets);
@@ -618,15 +618,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 			Setting->SetDevName(TEXT("Shadows"));
-			Setting->SetDisplayName(LOCTEXT("Shadows_Name", "Shadows"));
-			Setting->SetDescriptionRichText(LOCTEXT("Shadows_Description", "Shadow quality determines the resolution and view distance of dynamic shadows. Shadows improve visual quality and give better depth perception, but can reduce performance."));
+			Setting->SetDisplayName(LOCTEXT("Shadows_Name", "그림자"));
+			Setting->SetDescriptionRichText(LOCTEXT("Shadows_Description", "그림자의 해상도와 표시 거리입니다. 높이면 입체감이 좋아지지만 프레임이 낮아질 수 있습니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetShadowQuality));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetShadowQuality));
-			Setting->AddOption(0, LOCTEXT("ShadowLow", "Off"));
-			Setting->AddOption(1, LOCTEXT("ShadowMedium", "Medium"));
-			Setting->AddOption(2, LOCTEXT("ShadowHigh", "High"));
-			Setting->AddOption(3, LOCTEXT("ShadowEpic", "Epic"));
+			Setting->AddOption(0, LOCTEXT("ShadowLow", "끔"));
+			Setting->AddOption(1, LOCTEXT("ShadowMedium", "보통"));
+			Setting->AddOption(2, LOCTEXT("ShadowHigh", "높음"));
+			Setting->AddOption(3, LOCTEXT("ShadowEpic", "최고"));
 
 			Setting->AddEditDependency(AutoSetQuality);
 			Setting->AddEditDependency(GraphicsQualityPresets);
@@ -641,15 +641,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 			Setting->SetDevName(TEXT("AntiAliasing"));
-			Setting->SetDisplayName(LOCTEXT("AntiAliasing_Name", "Anti-Aliasing"));
-			Setting->SetDescriptionRichText(LOCTEXT("AntiAliasing_Description", "Anti-Aliasing reduces jaggy artifacts along geometry edges. Increasing this setting will make edges look smoother, but can reduce performance. Higher settings mean more anti-aliasing."));
+			Setting->SetDisplayName(LOCTEXT("AntiAliasing_Name", "안티앨리어싱"));
+			Setting->SetDescriptionRichText(LOCTEXT("AntiAliasing_Description", "물체 가장자리의 계단 현상을 줄입니다. 높이면 더 매끄러워지지만 프레임이 낮아질 수 있습니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetAntiAliasingQuality));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetAntiAliasingQuality));
-			Setting->AddOption(0, LOCTEXT("AntiAliasingLow", "Off"));
-			Setting->AddOption(1, LOCTEXT("AntiAliasingMedium", "Medium"));
-			Setting->AddOption(2, LOCTEXT("AntiAliasingHigh", "High"));
-			Setting->AddOption(3, LOCTEXT("AntiAliasingEpic", "Epic"));
+			Setting->AddOption(0, LOCTEXT("AntiAliasingLow", "끔"));
+			Setting->AddOption(1, LOCTEXT("AntiAliasingMedium", "보통"));
+			Setting->AddOption(2, LOCTEXT("AntiAliasingHigh", "높음"));
+			Setting->AddOption(3, LOCTEXT("AntiAliasingEpic", "최고"));
 
 			Setting->AddEditDependency(AutoSetQuality);
 			Setting->AddEditDependency(GraphicsQualityPresets);
@@ -664,15 +664,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 			Setting->SetDevName(TEXT("ViewDistance"));
-			Setting->SetDisplayName(LOCTEXT("ViewDistance_Name", "View Distance"));
-			Setting->SetDescriptionRichText(LOCTEXT("ViewDistance_Description", "View distance determines how far away objects are culled for performance."));
+			Setting->SetDisplayName(LOCTEXT("ViewDistance_Name", "표시 거리"));
+			Setting->SetDescriptionRichText(LOCTEXT("ViewDistance_Description", "먼 물체를 어디까지 그릴지 정합니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetViewDistanceQuality));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetViewDistanceQuality));
-			Setting->AddOption(0, LOCTEXT("ViewDistanceNear", "Near"));
-			Setting->AddOption(1, LOCTEXT("ViewDistanceMedium", "Medium"));
-			Setting->AddOption(2, LOCTEXT("ViewDistanceFar", "Far"));
-			Setting->AddOption(3, LOCTEXT("ViewDistanceEpic", "Epic"));
+			Setting->AddOption(0, LOCTEXT("ViewDistanceNear", "가까이"));
+			Setting->AddOption(1, LOCTEXT("ViewDistanceMedium", "보통"));
+			Setting->AddOption(2, LOCTEXT("ViewDistanceFar", "멀리"));
+			Setting->AddOption(3, LOCTEXT("ViewDistanceEpic", "최고"));
 
 			Setting->AddEditDependency(AutoSetQuality);
 			Setting->AddEditDependency(GraphicsQualityPresets);
@@ -687,16 +687,16 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 			Setting->SetDevName(TEXT("TextureQuality"));
-			Setting->SetDisplayName(LOCTEXT("TextureQuality_Name", "Textures"));
+			Setting->SetDisplayName(LOCTEXT("TextureQuality_Name", "텍스처"));
 
-			Setting->SetDescriptionRichText(LOCTEXT("TextureQuality_Description", "Texture quality determines the resolution of textures in game. Increasing this setting will make objects more detailed, but can reduce performance."));
+			Setting->SetDescriptionRichText(LOCTEXT("TextureQuality_Description", "텍스처의 해상도입니다. 높이면 물체가 더 세밀해지지만 프레임이 낮아질 수 있습니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetTextureQuality));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetTextureQuality));
-			Setting->AddOption(0, LOCTEXT("TextureQualityLow", "Low"));
-			Setting->AddOption(1, LOCTEXT("TextureQualityMedium", "Medium"));
-			Setting->AddOption(2, LOCTEXT("TextureQualityHigh", "High"));
-			Setting->AddOption(3, LOCTEXT("TextureQualityEpic", "Epic"));
+			Setting->AddOption(0, LOCTEXT("TextureQualityLow", "낮음"));
+			Setting->AddOption(1, LOCTEXT("TextureQualityMedium", "보통"));
+			Setting->AddOption(2, LOCTEXT("TextureQualityHigh", "높음"));
+			Setting->AddOption(3, LOCTEXT("TextureQualityEpic", "최고"));
 
 			Setting->AddEditDependency(AutoSetQuality);
 			Setting->AddEditDependency(GraphicsQualityPresets);
@@ -711,15 +711,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 			Setting->SetDevName(TEXT("VisualEffectQuality"));
-			Setting->SetDisplayName(LOCTEXT("VisualEffectQuality_Name", "Effects"));
-			Setting->SetDescriptionRichText(LOCTEXT("VisualEffectQuality_Description", "Effects determines the quality of visual effects and lighting in game. Increasing this setting will increase the quality of visual effects, but can reduce performance."));
+			Setting->SetDisplayName(LOCTEXT("VisualEffectQuality_Name", "이펙트"));
+			Setting->SetDescriptionRichText(LOCTEXT("VisualEffectQuality_Description", "시각 효과와 조명의 품질입니다. 높이면 효과가 좋아지지만 프레임이 낮아질 수 있습니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetVisualEffectQuality));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetVisualEffectQuality));
-			Setting->AddOption(0, LOCTEXT("VisualEffectQualityLow", "Low"));
-			Setting->AddOption(1, LOCTEXT("VisualEffectQualityMedium", "Medium"));
-			Setting->AddOption(2, LOCTEXT("VisualEffectQualityHigh", "High"));
-			Setting->AddOption(3, LOCTEXT("VisualEffectQualityEpic", "Epic"));
+			Setting->AddOption(0, LOCTEXT("VisualEffectQualityLow", "낮음"));
+			Setting->AddOption(1, LOCTEXT("VisualEffectQualityMedium", "보통"));
+			Setting->AddOption(2, LOCTEXT("VisualEffectQualityHigh", "높음"));
+			Setting->AddOption(3, LOCTEXT("VisualEffectQualityEpic", "최고"));
 
 			Setting->AddEditDependency(AutoSetQuality);
 			Setting->AddEditDependency(GraphicsQualityPresets);
@@ -734,15 +734,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 			Setting->SetDevName(TEXT("ReflectionQuality"));
-			Setting->SetDisplayName(LOCTEXT("ReflectionQuality_Name", "Reflections"));
-			Setting->SetDescriptionRichText(LOCTEXT("ReflectionQuality_Description", "Reflection quality determines the resolution and accuracy of reflections.  Settings of 'High' and above use more accurate ray tracing methods to solve reflections, but can reduce performance."));
+			Setting->SetDisplayName(LOCTEXT("ReflectionQuality_Name", "반사"));
+			Setting->SetDescriptionRichText(LOCTEXT("ReflectionQuality_Description", "반사의 해상도와 정확도입니다. '높음'부터는 더 정확한 레이 트레이싱을 사용해 프레임이 낮아질 수 있습니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetReflectionQuality));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetReflectionQuality));
-			Setting->AddOption(0, LOCTEXT("VisualEffectQualityLow", "Low"));
-			Setting->AddOption(1, LOCTEXT("VisualEffectQualityMedium", "Medium"));
-			Setting->AddOption(2, LOCTEXT("VisualEffectQualityHigh", "High"));
-			Setting->AddOption(3, LOCTEXT("VisualEffectQualityEpic", "Epic"));
+			Setting->AddOption(0, LOCTEXT("VisualEffectQualityLow", "낮음"));
+			Setting->AddOption(1, LOCTEXT("VisualEffectQualityMedium", "보통"));
+			Setting->AddOption(2, LOCTEXT("VisualEffectQualityHigh", "높음"));
+			Setting->AddOption(3, LOCTEXT("VisualEffectQualityEpic", "최고"));
 
 			Setting->AddEditDependency(AutoSetQuality);
 			Setting->AddEditDependency(GraphicsQualityPresets);
@@ -757,15 +757,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 		{
 			UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 			Setting->SetDevName(TEXT("PostProcessingQuality"));
-			Setting->SetDisplayName(LOCTEXT("PostProcessingQuality_Name", "Post Processing"));
-			Setting->SetDescriptionRichText(LOCTEXT("PostProcessingQuality_Description", "Post Processing effects include Motion Blur, Depth of Field and Bloom. Increasing this setting improves the quality of post process effects, but can reduce performance."));  
+			Setting->SetDisplayName(LOCTEXT("PostProcessingQuality_Name", "후처리"));
+			Setting->SetDescriptionRichText(LOCTEXT("PostProcessingQuality_Description", "모션 블러, 피사계 심도, 블룸 같은 화면 효과의 품질입니다. 높이면 효과가 좋아지지만 프레임이 낮아질 수 있습니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetPostProcessingQuality));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetPostProcessingQuality));
-			Setting->AddOption(0, LOCTEXT("PostProcessingQualityLow", "Low"));
-			Setting->AddOption(1, LOCTEXT("PostProcessingQualityMedium", "Medium"));
-			Setting->AddOption(2, LOCTEXT("PostProcessingQualityHigh", "High"));
-			Setting->AddOption(3, LOCTEXT("PostProcessingQualityEpic", "Epic"));
+			Setting->AddOption(0, LOCTEXT("PostProcessingQualityLow", "낮음"));
+			Setting->AddOption(1, LOCTEXT("PostProcessingQualityMedium", "보통"));
+			Setting->AddOption(2, LOCTEXT("PostProcessingQualityHigh", "높음"));
+			Setting->AddOption(3, LOCTEXT("PostProcessingQualityEpic", "최고"));
 
 			Setting->AddEditDependency(AutoSetQuality);
 			Setting->AddEditDependency(GraphicsQualityPresets);
@@ -784,15 +784,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 	{
 		UGameSettingCollection* AdvancedGraphics = NewObject<UGameSettingCollection>();
 		AdvancedGraphics->SetDevName(TEXT("AdvancedGraphics"));
-		AdvancedGraphics->SetDisplayName(LOCTEXT("AdvancedGraphics_Name", "Advanced Graphics"));
+		AdvancedGraphics->SetDisplayName(LOCTEXT("AdvancedGraphics_Name", "고급 그래픽"));
 		Screen->AddSetting(AdvancedGraphics);
 
 		//----------------------------------------------------------------------------------
 		{
 			UGameSettingValueDiscreteDynamic_Bool* Setting = NewObject<UGameSettingValueDiscreteDynamic_Bool>();
 			Setting->SetDevName(TEXT("VerticalSync"));
-			Setting->SetDisplayName(LOCTEXT("VerticalSync_Name", "Vertical Sync"));
-			Setting->SetDescriptionRichText(LOCTEXT("VerticalSync_Description", "Enabling Vertical Sync eliminates screen tearing by always rendering and presenting a full frame. Disabling Vertical Sync can give higher frame rate and better input response, but can result in horizontal screen tearing."));
+			Setting->SetDisplayName(LOCTEXT("VerticalSync_Name", "수직 동기화"));
+			Setting->SetDescriptionRichText(LOCTEXT("VerticalSync_Description", "켜면 화면이 가로로 찢어져 보이는 현상을 없앱니다. 끄면 프레임이 높아지고 입력 반응이 빨라지지만 화면이 찢어져 보일 수 있습니다."));
 
 			Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(IsVSyncEnabled));
 			Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetVSyncEnabled));
@@ -804,7 +804,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeVideoSettings(UDCL
 			Setting->AddEditCondition(MakeShared<FWhenCondition>([WindowModeSetting](const ULocalPlayer*, FGameSettingEditableState& InOutEditState) {
 				if (WindowModeSetting->GetValue<EWindowMode::Type>() != EWindowMode::Fullscreen)
 				{
-					InOutEditState.Disable(LOCTEXT("FullscreenNeededForVSync", "This feature only works if 'Window Mode' is set to 'Fullscreen'."));
+					InOutEditState.Disable(LOCTEXT("FullscreenNeededForVSync", "창 모드가 '전체 화면'일 때만 사용할 수 있습니다."));
 				}
 			}));
 
@@ -822,7 +822,7 @@ void AddDynamicResolutionOptions(UGameSettingValueDiscreteDynamic_Number* Settin
 	{
 		Setting->AddOption((float)Rate, FText::Format(FPSFormat, Rate));
 	}
-	Setting->AddOption(0.0f, LOCTEXT("OFF", "OFF"));
+	Setting->AddOption(0.0f, LOCTEXT("OFF", "끔"));
 }
 
 void AddFrameRateOptions(UGameSettingValueDiscreteDynamic_Number* Setting)
@@ -832,7 +832,7 @@ void AddFrameRateOptions(UGameSettingValueDiscreteDynamic_Number* Setting)
 	{
 		Setting->AddOption((float)Rate, FText::Format(FPSFormat, Rate));
 	}
-	Setting->AddOption(0.0f, LOCTEXT("UnlimitedFPS", "Unlimited"));
+	Setting->AddOption(0.0f, LOCTEXT("UnlimitedFPS", "제한 없음"));
 }
 
 void UDCLyraGameSettingRegistry::InitializeVideoSettings_FrameRates(UGameSettingCollection* Screen, UDCLocalPlayer* InLocalPlayer)
@@ -841,8 +841,8 @@ void UDCLyraGameSettingRegistry::InitializeVideoSettings_FrameRates(UGameSetting
 	{
 		UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 		Setting->SetDevName(TEXT("FrameRateLimit_OnBattery"));
-		Setting->SetDisplayName(LOCTEXT("FrameRateLimit_OnBattery_Name", "Frame Rate Limit (On Battery)"));
-		Setting->SetDescriptionRichText(LOCTEXT("FrameRateLimit_OnBattery_Description", "Frame rate limit when running on battery. Set this lower for a more consistent frame rate or higher for the best experience on faster machines. You may need to disable Vsync to reach high frame rates."));
+		Setting->SetDisplayName(LOCTEXT("FrameRateLimit_OnBattery_Name", "최대 프레임 (배터리 사용 중)"));
+		Setting->SetDescriptionRichText(LOCTEXT("FrameRateLimit_OnBattery_Description", "배터리로 실행할 때의 최대 프레임입니다. 낮추면 프레임이 안정되고 배터리를 아낍니다. 높은 프레임을 원하면 수직 동기화를 꺼야 할 수 있습니다."));
 
 		Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetFrameRateLimit_OnBattery));
 		Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetFrameRateLimit_OnBattery));
@@ -859,8 +859,8 @@ void UDCLyraGameSettingRegistry::InitializeVideoSettings_FrameRates(UGameSetting
 	{
 		UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 		Setting->SetDevName(TEXT("FrameRateLimit_InMenu"));
-		Setting->SetDisplayName(LOCTEXT("FrameRateLimit_InMenu_Name", "Frame Rate Limit (Menu)"));
-		Setting->SetDescriptionRichText(LOCTEXT("FrameRateLimit_InMenu_Description", "Frame rate limit when in the menu. Set this lower for a more consistent frame rate or higher for the best experience on faster machines. You may need to disable Vsync to reach high frame rates."));
+		Setting->SetDisplayName(LOCTEXT("FrameRateLimit_InMenu_Name", "최대 프레임 (메뉴)"));
+		Setting->SetDescriptionRichText(LOCTEXT("FrameRateLimit_InMenu_Description", "메뉴 화면의 최대 프레임입니다. 높은 프레임을 원하면 수직 동기화를 꺼야 할 수 있습니다."));
 
 		Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetFrameRateLimit_InMenu));
 		Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetFrameRateLimit_InMenu));
@@ -875,8 +875,8 @@ void UDCLyraGameSettingRegistry::InitializeVideoSettings_FrameRates(UGameSetting
 	{
 		UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 		Setting->SetDevName(TEXT("FrameRateLimit_WhenBackgrounded"));
-		Setting->SetDisplayName(LOCTEXT("FrameRateLimit_WhenBackgrounded_Name", "Frame Rate Limit (Background)"));
-		Setting->SetDescriptionRichText(LOCTEXT("FrameRateLimit_WhenBackgrounded_Description", "Frame rate limit when in the background. Set this lower for a more consistent frame rate or higher for the best experience on faster machines. You may need to disable Vsync to reach high frame rates."));
+		Setting->SetDisplayName(LOCTEXT("FrameRateLimit_WhenBackgrounded_Name", "최대 프레임 (백그라운드)"));
+		Setting->SetDescriptionRichText(LOCTEXT("FrameRateLimit_WhenBackgrounded_Description", "다른 창을 사용하는 동안의 최대 프레임입니다. 높은 프레임을 원하면 수직 동기화를 꺼야 할 수 있습니다."));
 
 		Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetFrameRateLimit_WhenBackgrounded));
 		Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetFrameRateLimit_WhenBackgrounded));
@@ -891,8 +891,8 @@ void UDCLyraGameSettingRegistry::InitializeVideoSettings_FrameRates(UGameSetting
 	{
 		UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 		Setting->SetDevName(TEXT("FrameRateLimit_Always"));
-		Setting->SetDisplayName(LOCTEXT("FrameRateLimit_Always_Name", "Frame Rate Limit"));
-		Setting->SetDescriptionRichText(LOCTEXT("FrameRateLimit_Always_Description", "Frame rate limit sets the highest frame rate that is allowed. Set this lower for a more consistent frame rate or higher for the best experience on faster machines. You may need to disable Vsync to reach high frame rates."));
+		Setting->SetDisplayName(LOCTEXT("FrameRateLimit_Always_Name", "최대 프레임"));
+		Setting->SetDescriptionRichText(LOCTEXT("FrameRateLimit_Always_Description", "게임의 최대 프레임입니다. 낮추면 프레임이 안정되고, 높이면 고성능 PC에서 더 부드럽습니다. 높은 프레임을 원하면 수직 동기화를 꺼야 할 수 있습니다."));
 
 		Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetFrameRateLimit_Always));
 		Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetFrameRateLimit_Always));
@@ -907,8 +907,8 @@ void UDCLyraGameSettingRegistry::InitializeVideoSettings_FrameRates(UGameSetting
 	{
 		UGameSettingValueDiscreteDynamic_Number* Setting = NewObject<UGameSettingValueDiscreteDynamic_Number>();
 		Setting->SetDevName(TEXT("DynamicResolution"));
-		Setting->SetDisplayName(LOCTEXT("DynamicResolution_Name", "Dynamic Resolution"));
-		Setting->SetDescriptionRichText(LOCTEXT("DynamicResolution_Description", "Enabling Dynamic Resolution will allow internal rendering resolution to dynamically scale while trying to keep the selected target frame rate."));
+		Setting->SetDisplayName(LOCTEXT("DynamicResolution_Name", "동적 해상도"));
+		Setting->SetDescriptionRichText(LOCTEXT("DynamicResolution_Description", "목표 프레임을 유지하도록 내부 해상도를 자동으로 조절합니다."));
 
 		Setting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetDynamicResolutionFrameRateTarget));
 		Setting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetDynamicResolutionFrameRateTarget));

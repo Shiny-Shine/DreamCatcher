@@ -13,8 +13,8 @@ UDCLyraSettingAction_HDRCalibrationEditor::UDCLyraSettingAction_HDRCalibrationEd
 {
 	HDRCalibrationValueSetting = NewObject<UGameSettingValueScalarDynamic>();
 	HDRCalibrationValueSetting->SetDevName(TEXT("HDRCalibrationValue"));
-	HDRCalibrationValueSetting->SetDisplayName(LOCTEXT("HDRCalibrationValue_Name", "HDR Max Luminance"));
-	HDRCalibrationValueSetting->SetDescriptionRichText(LOCTEXT("HDRCalibrationValue_Description", "The maximum luminance for the HDR display."));
+	HDRCalibrationValueSetting->SetDisplayName(LOCTEXT("HDRCalibrationValue_Name", "HDR 최대 밝기"));
+	HDRCalibrationValueSetting->SetDescriptionRichText(LOCTEXT("HDRCalibrationValue_Description", "모니터가 낼 수 있는 HDR 최대 밝기입니다."));
 	HDRCalibrationValueSetting->SetDefaultValue(0.0f);
 	HDRCalibrationValueSetting->SetDynamicGetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(GetMaximumHDRDisplayNits));
 	HDRCalibrationValueSetting->SetDynamicSetter(GET_LOCAL_SETTINGS_FUNCTION_PATH(SetMaximumHDRDisplayNits));

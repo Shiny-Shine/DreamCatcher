@@ -35,9 +35,9 @@ struct DREAMCATCHER_API FDCRadarMarker
 	float RotationDegrees = 0.f;
 	/** Identity only; displaying a marker never retains the target actor/component. */
 	UPROPERTY(BlueprintReadOnly, Category="Radar")
-	FString ActorPath;
+	TWeakObjectPtr<const AActor> Actor;
 	UPROPERTY(BlueprintReadOnly, Category="Radar")
-	FString ComponentPath;
+	TWeakObjectPtr<const USceneComponent> Component;
 };
 
 /** Passive radar. Reuses Lyra teams/health, with no world-indicator registration. */

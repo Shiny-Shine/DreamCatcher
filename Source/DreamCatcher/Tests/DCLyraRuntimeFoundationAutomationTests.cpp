@@ -6,7 +6,6 @@
 #include "AbilitySystem/DCAbilitySystemComponent.h"
 #include "Audio/DCLyraAudioMixEffectsSubsystem.h"
 #include "Audio/DCLyraAudioSettings.h"
-#include "DCLyraRuntimeDiagnostics.h"
 #include "Development/DCLyraPlatformEmulationSettings.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -23,6 +22,10 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Settings/DCLyraSettingsLocal.h"
+#include "Sound/AudioSettings.h"
+#include "Sound/SoundClass.h"
+#include "SoundControlBus.h"
+#include "SoundControlBusMix.h"
 #include "Tests/AutomationCommon.h"
 #include "Tickable.h"
 #include "UObject/StrongObjectPtr.h"
@@ -68,29 +71,17 @@ private:
 bool CheckContext(FAutomationTestBase& Test)
 {
 	if (!GIsEditor || IsRunningCommandlet() || !FApp::IsUnattended()
-		|| !FParse::Param(FCommandLine::Get(), TEXT("DCR5RuntimeIsolatedAutomation")))
+		|| !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		Test.AddError(TEXT("Use a separate unattended UnrealEditor-Cmd (not -run=commandlet) with -DCR5RuntimeIsolatedAutomation."));
+		Test.AddError(TEXT("Use a separate unattended UnrealEditor-Cmd (not -run=commandlet) with -DCIsolatedTests."));
 		return false;
 	}
 	return true;
 }
 
-bool CheckUnconfiguredAudio(FAutomationTestBase& Test)
-{
-	// Refuse to create a diagnostic world if later Config work would activate real audio assets.
-	const UDCLyraAudioSettings* Audio = GetDefault<UDCLyraAudioSettings>();
-	return Test.TestTrue(TEXT("Audio must remain unconfigured for this prerequisite fixture"),
-		Audio->DefaultControlBusMix.IsNull() && Audio->LoadingScreenControlBusMix.IsNull()
-		&& Audio->UserSettingsControlBusMix.IsNull() && Audio->OverallVolumeControlBus.IsNull()
-		&& Audio->MusicVolumeControlBus.IsNull() && Audio->SoundFXVolumeControlBus.IsNull()
-		&& Audio->DialogueVolumeControlBus.IsNull() && Audio->VoiceChatVolumeControlBus.IsNull()
-		&& Audio->HDRAudioSubmixEffectChain.IsEmpty() && Audio->LDRAudioSubmixEffectChain.IsEmpty());
-}
-
 bool CreateWorld(FAutomationTestBase& Test, FTestWorldWrapper& Fixture)
 {
-	if (!CheckContext(Test) || !CheckUnconfiguredAudio(Test))
+	if (!CheckContext(Test))
 	{
 		return false;
 	}
@@ -105,24 +96,35 @@ bool CreateWorld(FAutomationTestBase& Test, FTestWorldWrapper& Fixture)
 }
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCLyraRuntimeGateTest,
-	"DreamCatcher.R5.RuntimeFoundation.DiagnosticGate",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCLyraVolumeConfigurationTest,
+	"DreamCatcher.R5.RuntimeFoundation.VolumeConfiguration",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 
-bool FDCLyraRuntimeGateTest::RunTest(const FString& Parameters)
+bool FDCLyraVolumeConfigurationTest::RunTest(const FString& Parameters)
 {
-	for (int32 Mask = 0; Mask < 16; ++Mask)
+	// Without these references the settings screen stores a volume that never reaches the mixer.
+	const UDCLyraAudioSettings* Audio = GetDefault<UDCLyraAudioSettings>();
+	const TPair<const TCHAR*, FSoftObjectPath> Mixes[] = {
+		{ TEXT("Base mix"), Audio->DefaultControlBusMix }, { TEXT("User mix"), Audio->UserSettingsControlBusMix },
+		{ TEXT("Loading mix"), Audio->LoadingScreenControlBusMix } };
+	for (const TPair<const TCHAR*, FSoftObjectPath>& Mix : Mixes)
 	{
-		const bool bEditor = (Mask & 1) != 0;
-		const bool bCommandlet = (Mask & 2) != 0;
-		const bool bUnattended = (Mask & 4) != 0;
-		const bool bRequested = (Mask & 8) != 0;
-		TestEqual(FString::Printf(TEXT("Opt-in context %d"), Mask),
-			DCLyraRuntimeDiagnostics::IsAllowedForContext(bEditor, bCommandlet, bUnattended, bRequested), Mask == 13);
+		TestNotNull(Mix.Key, Cast<USoundControlBusMix>(Mix.Value.TryLoad()));
 	}
-	TestEqual(TEXT("Actual process policy matches explicit context"), DCLyraRuntimeDiagnostics::IsEnabled(),
-		GIsEditor && !IsRunningCommandlet() && FApp::IsUnattended()
-		&& FParse::Param(FCommandLine::Get(), TEXT("DCLyraRuntimeDiagnostics")));
+	const TPair<const TCHAR*, FSoftObjectPath> Buses[] = {
+		{ TEXT("Overall bus"), Audio->OverallVolumeControlBus }, { TEXT("Music bus"), Audio->MusicVolumeControlBus },
+		{ TEXT("Sound effects bus"), Audio->SoundFXVolumeControlBus }, { TEXT("Dialogue bus"), Audio->DialogueVolumeControlBus },
+		{ TEXT("Voice chat bus"), Audio->VoiceChatVolumeControlBus } };
+	TSet<FSoftObjectPath> Unique;
+	for (const TPair<const TCHAR*, FSoftObjectPath>& Bus : Buses)
+	{
+		TestNotNull(Bus.Key, Cast<USoundControlBus>(Bus.Value.TryLoad()));
+		Unique.Add(Bus.Value);
+	}
+	TestEqual(TEXT("Each slider owns a different bus"), Unique.Num(), 5);
+	const UAudioSettings* Engine = GetDefault<UAudioSettings>();
+	TestNotNull(TEXT("Sounds without a class follow the overall volume"), Cast<USoundClass>(Engine->DefaultSoundClassName.TryLoad()));
+	TestNotNull(TEXT("Movies follow the overall volume"), Cast<USoundClass>(Engine->DefaultMediaSoundClassName.TryLoad()));
 	return !HasAnyErrors();
 }
 
@@ -200,7 +202,7 @@ bool FDCLyraRuntimeSettingsDefaultsTest::RunTest(const FString& Parameters)
 	{
 		return false;
 	}
-	TestFalse(TEXT("Prerequisite must not replace global GameUserSettings"), GlobalSettings->IsA<UDCLyraSettingsLocal>());
+	TestTrue(TEXT("Project settings class is active"), GlobalSettings->IsA<UDCLyraSettingsLocal>());
 	const float BeforeGamma = GEngine->DisplayGamma;
 	// Query the CDO only. Do NOT call the new Get(), LoadSettings(), setters, or any Apply/Save method.
 	const UDCLyraSettingsLocal* Settings = GetDefault<UDCLyraSettingsLocal>();
@@ -239,11 +241,10 @@ bool FDCLyraRuntimeSubsystemLifetimeTest::RunTest(const FString& Parameters)
 	TStrongObjectPtr<UGameInstance> Instance(World->GetGameInstance());
 	ULoadingScreenManager* Loading = Instance->GetSubsystem<ULoadingScreenManager>();
 	UDCLyraAudioMixEffectsSubsystem* Audio = World->GetSubsystem<UDCLyraAudioMixEffectsSubsystem>();
-	const bool bEnabled = DCLyraRuntimeDiagnostics::IsEnabled();
-	TestEqual(TEXT("LoadingScreen creation follows process opt-in"), Loading != nullptr, bEnabled);
-	TestEqual(TEXT("AudioMix creation follows process opt-in"), Audio != nullptr, bEnabled);
+	TestNotNull(TEXT("Every game instance owns a loading screen manager"), Loading);
+	TestNotNull(TEXT("Every game world owns the audio mix subsystem"), Audio);
 	TStrongObjectPtr<ULoadingScreenManager> HoldLoading(Loading);
-	if (bEnabled && Loading)
+	if (Loading)
 	{
 		TestFalse(TEXT("No loading screen displayed in the headless fixture"), Loading->GetLoadingScreenDisplayStatus());
 		TestFalse(TEXT("No viewport means loading manager cannot tick UI"), Loading->IsTickable());
@@ -265,10 +266,6 @@ bool FDCLyraRuntimeSubsystemLifetimeTest::RunTest(const FString& Parameters)
 			TestEqual(TEXT("Task unregistered"), FDCLyraLoadingTestAccess::ProcessorCount(*Loading), Before);
 		}
 	}
-	else if (!bEnabled)
-	{
-		TestNull(TEXT("Task factory cannot opt into a disabled manager"), ULoadingProcessTask::CreateLoadingScreenProcessTask(World, TEXT("Must stay disabled")));
-	}
 	if (!Fixture.DestroyTestWorld(false))
 	{
 		Fixture.ForwardErrorMessages(this);
@@ -280,7 +277,7 @@ bool FDCLyraRuntimeSubsystemLifetimeTest::RunTest(const FString& Parameters)
 		TestFalse(TEXT("Shutdown removes the same contextual pre-load delegate"), FCoreUObjectDelegates::PreLoadMapWithContext.IsBoundToObject(HoldLoading.Get()));
 		TestFalse(TEXT("Shutdown removes the post-load delegate"), FCoreUObjectDelegates::PostLoadMapWithWorld.IsBoundToObject(HoldLoading.Get()));
 	}
-	AddInfo(TEXT("Run once without and once with -DCLyraRuntimeDiagnostics. No audio bindings, viewport, saved map, or real loading screen is used."));
+	AddInfo(TEXT("No viewport, saved map, or visible loading screen is used."));
 	return !HasAnyErrors();
 }
 

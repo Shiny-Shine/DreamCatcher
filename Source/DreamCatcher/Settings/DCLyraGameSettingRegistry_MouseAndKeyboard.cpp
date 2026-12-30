@@ -22,7 +22,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeMouseAndKeyboardSe
 {
 	UGameSettingCollection* Screen = NewObject<UGameSettingCollection>();
 	Screen->SetDevName(TEXT("MouseAndKeyboardCollection"));
-	Screen->SetDisplayName(LOCTEXT("MouseAndKeyboardCollection_Name", "Mouse & Keyboard"));
+	Screen->SetDisplayName(LOCTEXT("MouseAndKeyboardCollection_Name", "마우스·키보드"));
 	Screen->Initialize(InLocalPlayer);
 
 	const TSharedRef<FWhenCondition> WhenPlatformSupportsMouseAndKeyboard = MakeShared<FWhenCondition>(
@@ -40,15 +40,15 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeMouseAndKeyboardSe
 	{
 		UGameSettingCollection* Sensitivity = NewObject<UGameSettingCollection>();
 		Sensitivity->SetDevName(TEXT("MouseSensitivityCollection"));
-		Sensitivity->SetDisplayName(LOCTEXT("MouseSensitivityCollection_Name", "Sensitivity"));
+		Sensitivity->SetDisplayName(LOCTEXT("MouseSensitivityCollection_Name", "감도"));
 		Screen->AddSetting(Sensitivity);
 
 		//----------------------------------------------------------------------------------
 		{
 			UGameSettingValueScalarDynamic* Setting = NewObject<UGameSettingValueScalarDynamic>();
 			Setting->SetDevName(TEXT("MouseSensitivityYaw"));
-			Setting->SetDisplayName(LOCTEXT("MouseSensitivityYaw_Name", "X-Axis Sensitivity"));
-			Setting->SetDescriptionRichText(LOCTEXT("MouseSensitivityYaw_Description", "Sets the sensitivity of the mouse's horizontal (x) axis. With higher settings the camera will move faster when looking left and right with the mouse."));
+			Setting->SetDisplayName(LOCTEXT("MouseSensitivityYaw_Name", "좌우 감도"));
+			Setting->SetDescriptionRichText(LOCTEXT("MouseSensitivityYaw_Description", "마우스를 좌우로 움직일 때의 감도입니다. 높을수록 시점이 빠르게 돌아갑니다."));
 
 			Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetMouseSensitivityX));
 			Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetMouseSensitivityX));
@@ -65,8 +65,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeMouseAndKeyboardSe
 		{
 			UGameSettingValueScalarDynamic* Setting = NewObject<UGameSettingValueScalarDynamic>();
 			Setting->SetDevName(TEXT("MouseSensitivityPitch"));
-			Setting->SetDisplayName(LOCTEXT("MouseSensitivityPitch_Name", "Y-Axis Sensitivity"));
-			Setting->SetDescriptionRichText(LOCTEXT("MouseSensitivityPitch_Description", "Sets the sensitivity of the mouse's vertical (y) axis. With higher settings the camera will move faster when looking up and down with the mouse."));
+			Setting->SetDisplayName(LOCTEXT("MouseSensitivityPitch_Name", "상하 감도"));
+			Setting->SetDescriptionRichText(LOCTEXT("MouseSensitivityPitch_Description", "마우스를 상하로 움직일 때의 감도입니다. 높을수록 시점이 빠르게 돌아갑니다."));
 
 			Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetMouseSensitivityY));
 			Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetMouseSensitivityY));
@@ -83,8 +83,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeMouseAndKeyboardSe
 		{
 			UGameSettingValueScalarDynamic* Setting = NewObject<UGameSettingValueScalarDynamic>();
 			Setting->SetDevName(TEXT("MouseTargetingMultiplier"));
-			Setting->SetDisplayName(LOCTEXT("MouseTargetingMultiplier_Name", "Targeting Sensitivity"));
-			Setting->SetDescriptionRichText(LOCTEXT("MouseTargetingMultiplier_Description", "Sets the modifier for reducing mouse sensitivity when targeting. 100% will have no slow down when targeting. Lower settings will have more slow down when targeting."));
+			Setting->SetDisplayName(LOCTEXT("MouseTargetingMultiplier_Name", "조준 중 감도"));
+			Setting->SetDescriptionRichText(LOCTEXT("MouseTargetingMultiplier_Description", "조준하는 동안 적용할 마우스 감도 비율입니다. 100%면 평소와 같고, 낮출수록 조준 중에 시점이 느리게 움직입니다."));
 
 			Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetTargetingMultiplier));
 			Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetTargetingMultiplier));
@@ -101,8 +101,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeMouseAndKeyboardSe
 		{
 			UGameSettingValueDiscreteDynamic_Bool* Setting = NewObject<UGameSettingValueDiscreteDynamic_Bool>();
 			Setting->SetDevName(TEXT("InvertVerticalAxis"));
-			Setting->SetDisplayName(LOCTEXT("InvertVerticalAxis_Name", "Invert Vertical Axis"));
-			Setting->SetDescriptionRichText(LOCTEXT("InvertVerticalAxis_Description", "Enable the inversion of the vertical look axis."));
+			Setting->SetDisplayName(LOCTEXT("InvertVerticalAxis_Name", "상하 반전"));
+			Setting->SetDescriptionRichText(LOCTEXT("InvertVerticalAxis_Description", "시점의 상하 방향을 반대로 바꿉니다."));
 
 			Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetInvertVerticalAxis));
 			Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetInvertVerticalAxis));
@@ -116,8 +116,8 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeMouseAndKeyboardSe
 		{
 			UGameSettingValueDiscreteDynamic_Bool* Setting = NewObject<UGameSettingValueDiscreteDynamic_Bool>();
 			Setting->SetDevName(TEXT("InvertHorizontalAxis"));
-			Setting->SetDisplayName(LOCTEXT("InvertHorizontalAxis_Name", "Invert Horizontal Axis"));
-			Setting->SetDescriptionRichText(LOCTEXT("InvertHorizontalAxis_Description", "Enable the inversion of the Horizontal look axis."));
+			Setting->SetDisplayName(LOCTEXT("InvertHorizontalAxis_Name", "좌우 반전"));
+			Setting->SetDescriptionRichText(LOCTEXT("InvertHorizontalAxis_Description", "시점의 좌우 방향을 반대로 바꿉니다."));
 
 			Setting->SetDynamicGetter(GET_SHARED_SETTINGS_FUNCTION_PATH(GetInvertHorizontalAxis));
 			Setting->SetDynamicSetter(GET_SHARED_SETTINGS_FUNCTION_PATH(SetInvertHorizontalAxis));
@@ -135,7 +135,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeMouseAndKeyboardSe
 	{
 		UGameSettingCollection* KeyBinding = NewObject<UGameSettingCollection>();
 		KeyBinding->SetDevName(TEXT("KeyBindingCollection"));
-		KeyBinding->SetDisplayName(LOCTEXT("KeyBindingCollection_Name", "Keyboard & Mouse"));
+		KeyBinding->SetDisplayName(LOCTEXT("KeyBindingCollection_Name", "키 설정"));
 		Screen->AddSetting(KeyBinding);
 
 		const UEnhancedInputLocalPlayerSubsystem* EISubsystem = InLocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
@@ -151,7 +151,7 @@ UGameSettingCollection* UDCLyraGameSettingRegistry::InitializeMouseAndKeyboardSe
 		auto GetOrCreateSettingCollection = [&CategoryToSettingCollection, &Screen](FText DisplayCategory) -> UGameSettingCollection*
 		{
 			static const FString DefaultDevName = TEXT("Default_KBM");
-			static const FText DefaultDevDisplayName = NSLOCTEXT("LyraInputSettings", "LyraInputDefaults", "Default Experiences");
+			static const FText DefaultDevDisplayName = NSLOCTEXT("LyraInputSettings", "LyraInputDefaults", "기본 조작");
 
 			if (DisplayCategory.IsEmpty())
 			{

@@ -81,8 +81,8 @@ FReply UDCLyraBrightnessEditor::NativeOnMouseWheel(const FGeometry& InGeometry, 
 
 void UDCLyraBrightnessEditor::HandleInputModeChanged(ECommonInputType InInputType)
 {
-	const FText KeyName = InInputType == ECommonInputType::Gamepad ? LOCTEXT("SafeZone_KeyToPress_Gamepad", "Left Stick") : LOCTEXT("SafeZone_KeyToPress_Mouse", "Mouse Wheel");
-	RichText_Default->SetText(FText::Format(LOCTEXT("BrightnessAdjustInstructions", "Use <text color=\"FFFFFFFF\" fontface=\"black\">{0}</> to adjust the brightness"), KeyName));
+	const FText KeyName = InInputType == ECommonInputType::Gamepad ? LOCTEXT("SafeZone_KeyToPress_Gamepad", "왼쪽 스틱") : LOCTEXT("SafeZone_KeyToPress_Mouse", "마우스 휠");
+	RichText_Default->SetText(FText::Format(LOCTEXT("BrightnessAdjustInstructions", "<text color=\"FFFFFFFF\" fontface=\"black\">{0}</>로 밝기를 조절하세요"), KeyName));
 }
 
 void UDCLyraBrightnessEditor::HandleBackClicked()

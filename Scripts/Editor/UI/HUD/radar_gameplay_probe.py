@@ -166,6 +166,10 @@ def click(widget):
     else: widget.get_editor_property('OnClicked').broadcast()
 
 
+def object_path(value):
+    return value.get_path_name() if value else ''
+
+
 def markers(radar):
     values = []
     for marker in radar.call_method('GetRadarMarkers'):
@@ -174,8 +178,8 @@ def markers(radar):
         assert kind, label
         center = marker.get_editor_property('Center')
         values.append(dict(kind=kind, center=[center.x, center.y], size=marker.get_editor_property('SizePixels'),
-                           clamped=marker.get_editor_property('bClamped'), actor=marker.get_editor_property('ActorPath'),
-                           component=marker.get_editor_property('ComponentPath')))
+                           clamped=marker.get_editor_property('bClamped'), actor=object_path(marker.get_editor_property('Actor')),
+                           component=object_path(marker.get_editor_property('Component'))))
     return values
 
 

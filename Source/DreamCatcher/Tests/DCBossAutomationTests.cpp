@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCBossTestTypes.h"
 #include "AI/Boss/DCBossPhaseComponent.h"
 #include "AbilitySystemComponent.h"
@@ -88,9 +90,9 @@ struct FFixture
 	}
 	bool Start(FAutomationTestBase& Test, bool bSpawnBoss = true)
 	{
-		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCR12BossIsolatedAutomation")))
+		if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 		{
-			Test.AddError(TEXT("Use a separate unattended editor with -DCR12BossIsolatedAutomation -DCLyraRuntimeDiagnostics.")); return false;
+			Test.AddError(TEXT("Use a separate unattended editor with -DCIsolatedTests.")); return false;
 		}
 		if (!World.CreateTestWorld(EWorldType::Game)) { World.ForwardErrorMessages(&Test); return false; }
 		World.GetTestWorld()->GetWorldSettings()->DefaultGameMode = ADCR11ModeFixture::StaticClass();
@@ -289,3 +291,5 @@ bool FDCBigBrotherOriginTest::RunTest(const FString&)
 }
 
 #endif
+
+#endif // WITH_TESTS

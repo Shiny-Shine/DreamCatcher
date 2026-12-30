@@ -1,6 +1,8 @@
 // Unsaved native fixtures for the approved R10 team/spawn integration.
 #pragma once
 
+#if WITH_TESTS
+
 #include "CoreMinimal.h"
 #include "Player/DCLyraAIIntegrationController.h"
 #include "GameModes/DCLyraGameMode.h"
@@ -45,3 +47,5 @@ protected:
 	virtual void BeginPlay() override;
 	virtual void OnPossess(APawn* InPawn) override;
 };
+
+#endif // WITH_TESTS

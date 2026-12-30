@@ -1,3 +1,5 @@
+#if WITH_TESTS
+
 #include "Tests/DCLyraGamePhaseTestTypes.h"
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(DCLyraGamePhaseTestTypes)
@@ -50,9 +52,9 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FDCLyraGamePhaseLifecycleTest,
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FDCLyraGamePhaseLifecycleTest::RunTest(const FString& Parameters)
 {
-	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCR10LyraAIIsolatedAutomation")))
+	if (!FApp::IsUnattended() || !FParse::Param(FCommandLine::Get(), TEXT("DCIsolatedTests")))
 	{
-		AddError(TEXT("Use a separate unattended editor with -DCR10LyraAIIsolatedAutomation."));
+		AddError(TEXT("Use a separate unattended editor with -DCIsolatedTests."));
 		return false;
 	}
 	// Declared before the world so callbacks remain valid during world teardown on an early return.
@@ -96,3 +98,5 @@ bool FDCLyraGamePhaseLifecycleTest::RunTest(const FString& Parameters)
 }
 
 #endif
+
+#endif // WITH_TESTS
