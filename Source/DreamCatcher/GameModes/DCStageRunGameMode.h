@@ -12,6 +12,8 @@ class UDCMissionClearWidget;
 class UMediaSource;
 class UDCDifficultyCatalog;
 
+DECLARE_MULTICAST_DELEGATE(FDCStageTravelFailedSignature);
+
 /** Opt-in, standalone R11 stage adapter. Original Lyra match modes are unchanged. */
 UCLASS()
 class DREAMCATCHER_API ADCStageRunGameMode : public ADCLyraGameMode
@@ -55,6 +57,8 @@ public:
 	bool RequestRestartStage();
 	UFUNCTION(BlueprintCallable, Category="Stage")
 	bool RequestExitStage();
+	/** Restart or exit could not open its map; the current stage stays loaded and may ask again. */
+	FDCStageTravelFailedSignature OnStageTravelFailed;
 protected:
 	UPROPERTY(EditDefaultsOnly, Category="Stage|Difficulty")
 	TObjectPtr<UDCDifficultyCatalog> DifficultyCatalog;

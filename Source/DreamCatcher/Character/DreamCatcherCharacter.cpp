@@ -263,7 +263,7 @@ void ADreamCatcherCharacter::FellOutOfWorld(const UDamageType& DamageType)
 void ADreamCatcherCharacter::OnDeathFinished(AActor*)
 {
 	GetWorld()->GetTimerManager().SetTimerForNextTick(this, &ThisClass::DestroyDueToDeath);
-	UE_LOG(LogDreamCatcher, Log, TEXT("[R3-1] Death finished: [%s]. Avatar cleanup queued."), *GetNameSafe(this));
+	UE_LOG(LogDreamCatcher, Log, TEXT("Death finished: [%s]. Avatar cleanup queued."), *GetNameSafe(this));
 }
 
 void ADreamCatcherCharacter::DisableMovementAndCollision()

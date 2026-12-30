@@ -60,7 +60,7 @@ void UDCGameInstance::Init()
 		ensureMsgf(UIManager != nullptr, TEXT("DreamCatcher requires a concrete UI manager subsystem."));
 	}
 
-	UE_LOG(LogDC, Log, TEXT("[R2-2] InitStateOrder=%s, UIManager=%s"),
+	UE_LOG(LogDC, Log, TEXT("InitStateOrder=%s, UIManager=%s"),
 	       bOrderValid ? TEXT("OK") : TEXT("FAILED"),
 	       bDedicatedServer? TEXT("NotRequired"): (UIManager ? TEXT("OK") : TEXT("MISSING")));
 }

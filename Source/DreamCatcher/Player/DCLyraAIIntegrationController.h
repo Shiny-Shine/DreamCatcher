@@ -10,7 +10,7 @@ class APlayerState;
 
 /** Production player controller with Lyra's PlayerState-backed team interface. */
 UCLASS(Blueprintable)
-class DREAMCATCHER_API ADCLyraAIIntegrationController : public ADCRifleIntegrationController, public IDCTeamAgentInterface
+class DREAMCATCHER_API ADCLyraAIIntegrationController : public ADCLoadoutController, public IDCTeamAgentInterface
 {
 	GENERATED_BODY()
 

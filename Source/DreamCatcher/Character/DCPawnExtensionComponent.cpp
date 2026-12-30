@@ -294,7 +294,7 @@ bool UDCPawnExtensionComponent::CanChangeInitState(UGameFrameworkComponentManage
 
 void UDCPawnExtensionComponent::HandleChangeInitState(UGameFrameworkComponentManager* Manager, FGameplayTag CurrentState, FGameplayTag DesiredState)
 {
-	UE_LOG(LogDC, Log, TEXT("[R2-2] PawnExtension [%s] InitState=%s"), *GetNameSafe(GetOwner()), *DesiredState.ToString());
+	UE_LOG(LogDC, Log, TEXT("PawnExtension [%s] InitState=%s"), *GetNameSafe(GetOwner()), *DesiredState.ToString());
 	if (DesiredState == DCGameplayTags::InitState_DataInitialized)
 	{
 		// This is currently all handled by other components listening to this state change

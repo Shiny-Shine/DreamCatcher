@@ -44,6 +44,7 @@ void UDCStageUIComponent::ConnectLayers()
 	MenuHandle = MenuStack->OnDisplayedWidgetChanged().AddUObject(this, &ThisClass::LayerChanged);
 	ModalHandle = ModalStack->OnDisplayedWidgetChanged().AddUObject(this, &ThisClass::LayerChanged);
 	Stage->OnStageEnded.AddUniqueDynamic(this, &ThisClass::StageEnded);
+	TravelFailedHandle = Mode->OnStageTravelFailed.AddUObject(this, &ThisClass::StageTravelFailed);
 	GetWorld()->GetTimerManager().ClearTimer(ConnectTimer);
 	SynchronizeInput();
 	if (Mode->HasRunEnded()) { StageEnded(Stage.Get(), Mode->WasRunSuccessful()); }
@@ -56,6 +57,17 @@ void UDCStageUIComponent::SynchronizeInput()
 	if (bEnding) { return; }
 	const bool bMenuActive = (Menu.IsValid() && Menu->GetActiveWidget()) || (Modal.IsValid() && Modal->GetActiveWidget());
 	SetMenuInputBlocked(bMenuActive);
+	SetMenuPaused(bMenuActive);
+}
+
+void UDCStageUIComponent::SetMenuPaused(bool bPause)
+{
+	const ADCStageRunGameMode* Mode = GetWorld()->GetAuthGameMode<ADCStageRunGameMode>();
+	bPause = bPause && !bEnding && Mode && !Mode->HasRunEnded();
+	APlayerController* PC = Cast<APlayerController>(GetOwner());
+	if (!PC || bPause == bOwnsPause) { return; }
+	const bool bAccepted = PC->SetPause(bPause);
+	bOwnsPause = bPause && bAccepted;
 }
 
 void UDCStageUIComponent::SetMenuInputBlocked(bool bBlock)
@@ -108,6 +120,7 @@ void UDCStageUIComponent::CancelUnappliedSettings()
 
 void UDCStageUIComponent::StageEnded(ADCStageDirector*, bool)
 {
+	SetMenuPaused(false); // World timers present the result and start the travel.
 	if (!bEnding) { ResultTimer = GetWorld()->GetTimerManager().SetTimerForNextTick(this, &ThisClass::PresentResult); }
 }
 
@@ -129,12 +142,24 @@ void UDCStageUIComponent::PresentResult()
 	SynchronizeInput();
 }
 
+void UDCStageUIComponent::StageTravelFailed()
+{
+	ADCStageRunGameMode* Mode = GetWorld()->GetAuthGameMode<ADCStageRunGameMode>();
+	if (bEnding || !Mode) { return; }
+	// Leaving from the menu never showed a result, so present it now; otherwise re-enable its buttons.
+	if (Result) { Result->BindStage(Mode); }
+	else { PresentResult(); }
+}
+
 bool UDCStageUIComponent::ReturnFromMenu()
 {
 	ADCStageRunGameMode* Mode = GetWorld()->GetAuthGameMode<ADCStageRunGameMode>();
 	if (bEnding || !Mode || !Mode->UsesExperienceUI()) { return false; }
 	CancelUnappliedSettings();
-	return Mode->RequestExitStageFromMenu();
+	SetMenuPaused(false);
+	const bool bLeaving = Mode->RequestExitStageFromMenu();
+	if (!bLeaving) { SynchronizeInput(); }
+	return bLeaving;
 }
 
 void UDCStageUIComponent::EndPlay(const EEndPlayReason::Type Reason)
@@ -142,6 +167,7 @@ void UDCStageUIComponent::EndPlay(const EEndPlayReason::Type Reason)
 	bEnding = true;
 	GetWorld()->GetTimerManager().ClearTimer(ConnectTimer); GetWorld()->GetTimerManager().ClearTimer(ResultTimer);
 	if (Stage.IsValid()) { Stage->OnStageEnded.RemoveDynamic(this, &ThisClass::StageEnded); }
+	if (ADCStageRunGameMode* Mode = GetWorld()->GetAuthGameMode<ADCStageRunGameMode>()) { Mode->OnStageTravelFailed.Remove(TravelFailedHandle); }
 	if (Menu.IsValid()) { Menu->OnDisplayedWidgetChanged().Remove(MenuHandle); }
 	if (Modal.IsValid()) { Modal->OnDisplayedWidgetChanged().Remove(ModalHandle); }
 	CancelUnappliedSettings();
@@ -153,6 +179,7 @@ void UDCStageUIComponent::EndPlay(const EEndPlayReason::Type Reason)
 		MissionClear = nullptr;
 	}
 	Result = nullptr;
+	SetMenuPaused(false);
 	ReleaseInput();
 	Super::EndPlay(Reason);
 }

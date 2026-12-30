@@ -146,7 +146,7 @@ void ADCGASEnemyCharacter::PostInitializeComponents()
 		}
 	}
 	bGASReady = true;
-	UE_LOG(LogDreamCatcher, Log, TEXT("[R10-1] GAS enemy ready: %s Health=%.1f Team=%d"),
+	UE_LOG(LogDreamCatcher, Log, TEXT("GAS enemy ready: %s Health=%.1f Team=%d"),
 		*GetName(), HealthComponent->GetHealth(), TeamId);
 }
 
@@ -231,7 +231,7 @@ void ADCGASEnemyCharacter::DestroyAfterDeath()
 
 void ADCGASEnemyCharacter::FailInitialization(const TCHAR* Reason)
 {
-	UE_LOG(LogDreamCatcher, Error, TEXT("[R10-1] GAS enemy initialization failed: %s (%s)"), *GetName(), Reason);
+	UE_LOG(LogDreamCatcher, Error, TEXT("GAS enemy initialization failed: %s (%s)"), *GetName(), Reason);
 	UninitializeGAS();
 	StopMovementAndCollision();
 }

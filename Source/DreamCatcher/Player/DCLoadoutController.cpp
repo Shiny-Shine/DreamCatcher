@@ -25,9 +25,9 @@
 
 #include UE_INLINE_GENERATED_CPP_BY_NAME(DCLoadoutController)
 
-DEFINE_LOG_CATEGORY_STATIC(LogDCRifleIntegration, Log, All);
+DEFINE_LOG_CATEGORY_STATIC(LogDCLoadout, Log, All);
 
-ADCRifleIntegrationController::ADCRifleIntegrationController(const FObjectInitializer& ObjectInitializer)
+ADCLoadoutController::ADCLoadoutController(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
 	RifleInventory = CreateDefaultSubobject<UDCInventoryManagerComponent>(TEXT("RifleInventory"));
@@ -35,9 +35,9 @@ ADCRifleIntegrationController::ADCRifleIntegrationController(const FObjectInitia
 	RifleWeaponState = CreateDefaultSubobject<UDCLyraWeaponStateComponent>(TEXT("RifleWeaponState"));
 }
 
-void ADCRifleIntegrationController::OnPossess(APawn* InPawn)
+void ADCLoadoutController::OnPossess(APawn* InPawn)
 {
-	ClearIntegrationRifle();
+	ClearLoadout();
 	DetachPawnListener();
 	Super::OnPossess(InPawn);
 	if (HasAuthority())
@@ -45,19 +45,19 @@ void ADCRifleIntegrationController::OnPossess(APawn* InPawn)
 		BoundPawnExtension = UDCPawnExtensionComponent::FindPawnExtensionComponent(InPawn);
 		if (UDCPawnExtensionComponent* Extension = BoundPawnExtension.Get())
 		{
-			Extension->OnAbilitySystemUninitializing_Register(FSimpleMulticastDelegate::FDelegate::CreateUObject(this, &ThisClass::ClearIntegrationRifle));
+			Extension->OnAbilitySystemUninitializing_Register(FSimpleMulticastDelegate::FDelegate::CreateUObject(this, &ThisClass::ClearLoadout));
 		}
-		EquipIntegrationRifle();
+		EquipLoadout();
 	}
 }
 
-void ADCRifleIntegrationController::EquipIntegrationRifle()
+void ADCLoadoutController::EquipLoadout()
 {
 	if (!HasAuthority() || bClearingLoadout || !GrantedItems.IsEmpty() || !GetWorld()) { return; }
 	GetWorldTimerManager().ClearTimer(EquipTimer);
 	if (StartingItems.IsEmpty() || StartingItems.Contains(nullptr))
 	{
-		UE_LOG(LogDCRifleIntegration, Error, TEXT("%s: StartingItems is empty or contains an unassigned item."), *GetNameSafe(GetClass()));
+		UE_LOG(LogDCLoadout, Error, TEXT("%s: StartingItems is empty or contains an unassigned item."), *GetNameSafe(GetClass()));
 		return;
 	}
 	// Wait only for the existing PawnExtension/ASC pipeline; no replacement initialization.
@@ -65,7 +65,7 @@ void ADCRifleIntegrationController::EquipIntegrationRifle()
 	GetWorldTimerManager().SetTimer(EquipTimer, this, &ThisClass::TryEquipWhenReady, 0.05f, true);
 }
 
-void ADCRifleIntegrationController::TryEquipWhenReady()
+void ADCLoadoutController::TryEquipWhenReady()
 {
 	APawn* ControlledPawn = GetPawn();
 	// A queued readiness check must not grant a loadout during teardown or to a new possession.
@@ -89,7 +89,7 @@ void ADCRifleIntegrationController::TryEquipWhenReady()
 		if (RemainingReadinessChecks > 0 && --RemainingReadinessChecks == 0)
 		{
 			// Report once, then keep trying: a slow first load must not leave the player unarmed.
-			UE_LOG(LogDCRifleIntegration, Warning, TEXT("Loadout is not ready after 5 seconds; still retrying. Pawn=%s Extension=%s ASC=%s Equipment=%s"),
+			UE_LOG(LogDCLoadout, Warning, TEXT("Loadout is not ready after 5 seconds; still retrying. Pawn=%s Extension=%s ASC=%s Equipment=%s"),
 				*GetNameSafe(ControlledPawn), *GetNameSafe(Extension), *GetNameSafe(ASC), *GetNameSafe(Equipment));
 			GetWorldTimerManager().SetTimer(EquipTimer, this, &ThisClass::TryEquipWhenReady, 0.5f, true);
 		}
@@ -104,7 +104,7 @@ void ADCRifleIntegrationController::TryEquipWhenReady()
 	if (!PawnData || !GrantedItems.IsEmpty() || !bSlotsFree
 		|| !Equipment->GetEquipmentInstancesOfType(UDCLyraEquipmentInstance::StaticClass()).IsEmpty())
 	{
-		UE_LOG(LogDCRifleIntegration, Error, TEXT("Refusing loadout: PawnData, empty equipment and %d free QuickBar slots are required (slots=%d)."),
+		UE_LOG(LogDCLoadout, Error, TEXT("Refusing loadout: PawnData, empty equipment and %d free QuickBar slots are required (slots=%d)."),
 			StartingItems.Num(), Slots.Num());
 		return;
 	}
@@ -115,9 +115,9 @@ void ADCRifleIntegrationController::TryEquipWhenReady()
 		if (Item) { GrantedItems.Add(Item); }
 		if (!Item || (Difficulty && !Difficulty->ApplyStartingAmmo(Item)))
 		{
-			UE_LOG(LogDCRifleIntegration, Error, TEXT("%s; removing the granted loadout: %s"),
+			UE_LOG(LogDCLoadout, Error, TEXT("%s; removing the granted loadout: %s"),
 				Item ? TEXT("Starting ammo exceeds the weapon capacity") : TEXT("Inventory item grant failed"), *GetNameSafe(ItemClass.Get()));
-			ClearIntegrationRifle();
+			ClearLoadout();
 			return;
 		}
 	}
@@ -128,8 +128,8 @@ void ADCRifleIntegrationController::TryEquipWhenReady()
 		if (Item) { RifleQuickBar->AddItemToSlot(Index, Item); }
 		if (!Item || !GrantedItems.Contains(Item) || RifleQuickBar->GetSlots()[Index] != Item)
 		{
-			UE_LOG(LogDCRifleIntegration, Error, TEXT("QuickBar slot %d insertion failed; removing the granted loadout."), Index);
-			ClearIntegrationRifle();
+			UE_LOG(LogDCLoadout, Error, TEXT("QuickBar slot %d insertion failed; removing the granted loadout."), Index);
+			ClearLoadout();
 			return;
 		}
 	}
@@ -138,15 +138,15 @@ void ADCRifleIntegrationController::TryEquipWhenReady()
 	if (GrantedItems.IsEmpty() || RifleQuickBar->GetActiveSlotIndex() != 0
 		|| Instances.Num() != 1 || !Instances[0] || Instances[0]->GetInstigator() != GrantedItems[0])
 	{
-		UE_LOG(LogDCRifleIntegration, Error, TEXT("Equipment/Inventory Instigator link failed; removing the granted loadout."));
-		ClearIntegrationRifle();
+		UE_LOG(LogDCLoadout, Error, TEXT("Equipment/Inventory Instigator link failed; removing the granted loadout."));
+		ClearLoadout();
 		return;
 	}
-	UE_LOG(LogDCRifleIntegration, Log, TEXT("Loadout equipped. Pawn=%s Items=%d Active=%s Equipment=%s"),
+	UE_LOG(LogDCLoadout, Log, TEXT("Loadout equipped. Pawn=%s Items=%d Active=%s Equipment=%s"),
 		*GetNameSafe(ControlledPawn), GrantedItems.Num(), *GetNameSafe(GrantedItems[0]), *GetNameSafe(Instances[0]));
 }
 
-void ADCRifleIntegrationController::ClearIntegrationRifle()
+void ADCLoadoutController::ClearLoadout()
 {
 	// UI is local, even when equipment ownership is authoritative elsewhere.
 	RemoveWeaponReticleHost();
@@ -163,38 +163,38 @@ void ADCRifleIntegrationController::ClearIntegrationRifle()
 		if (Item) { RifleInventory->RemoveItemInstance(Item); }
 	}
 	GrantedItems.Reset();
-	UE_LOG(LogDCRifleIntegration, Log, TEXT("Granted loadout removed; equipment abilities/actors released through QuickBar."));
+	UE_LOG(LogDCLoadout, Log, TEXT("Granted loadout removed; equipment abilities/actors released through QuickBar."));
 }
 
-void ADCRifleIntegrationController::DetachPawnListener()
+void ADCLoadoutController::DetachPawnListener()
 {
 	if (UDCPawnExtensionComponent* Extension = BoundPawnExtension.Get()) { Extension->UnregisterAbilitySystemDelegates(this); }
 	BoundPawnExtension.Reset();
 }
 
-void ADCRifleIntegrationController::OnUnPossess()
+void ADCLoadoutController::OnUnPossess()
 {
 	// QuickBar locates the EquipmentManager through GetPawn(): remove before Super clears it.
-	ClearIntegrationRifle();
+	ClearLoadout();
 	DetachPawnListener();
 	Super::OnUnPossess();
 }
 
-void ADCRifleIntegrationController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+void ADCLoadoutController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	bWeaponReticleHostEndingPlay = true;
-	ClearIntegrationRifle();
+	ClearLoadout();
 	DetachPawnListener();
 	Super::EndPlay(EndPlayReason);
 }
 
-void ADCRifleIntegrationController::PlayerTick(float DeltaTime)
+void ADCLoadoutController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
 	UpdateWeaponReticleHost();
 }
 
-void ADCRifleIntegrationController::UpdateWeaponReticleHost()
+void ADCLoadoutController::UpdateWeaponReticleHost()
 {
 	APawn* ControlledPawn = GetPawn();
 	const ULocalPlayer* LocalPlayer = GetLocalPlayer();
@@ -241,7 +241,7 @@ void ADCRifleIntegrationController::UpdateWeaponReticleHost()
 	if (WeaponReticleHostClass->HasAnyClassFlags(CLASS_Abstract))
 	{
 		bWeaponReticleHostCreationFailed = true;
-		UE_LOG(LogDCRifleIntegration, Error, TEXT("[R7] Reticle host class must be concrete: %s"), *GetNameSafe(WeaponReticleHostClass.Get()));
+		UE_LOG(LogDCLoadout, Error, TEXT("Reticle host class must be concrete: %s"), *GetNameSafe(WeaponReticleHostClass.Get()));
 		return;
 	}
 
@@ -251,15 +251,15 @@ void ADCRifleIntegrationController::UpdateWeaponReticleHost()
 		RemoveWeaponReticleHost();
 		// Avoid retrying/logging every frame; a new eligible lifetime can try again.
 		bWeaponReticleHostCreationFailed = true;
-		UE_LOG(LogDCRifleIntegration, Error, TEXT("[R7] Could not display reticle host: %s"), *GetNameSafe(WeaponReticleHostClass.Get()));
+		UE_LOG(LogDCLoadout, Error, TEXT("Could not display reticle host: %s"), *GetNameSafe(WeaponReticleHostClass.Get()));
 		return;
 	}
 	WeaponReticlePawn = ControlledPawn;
-	UE_LOG(LogDCRifleIntegration, Log, TEXT("[R7] Reticle host shown. Pawn=%s Weapon=%s Item=%s Class=%s"),
+	UE_LOG(LogDCLoadout, Log, TEXT("Reticle host shown. Pawn=%s Weapon=%s Item=%s Class=%s"),
 		*GetNameSafe(ControlledPawn), *GetNameSafe(Weapon), *GetNameSafe(Item), *GetNameSafe(WeaponReticleHostClass.Get()));
 }
 
-void ADCRifleIntegrationController::RemoveWeaponReticleHost()
+void ADCLoadoutController::RemoveWeaponReticleHost()
 {
 	UDCLyraWeaponUserInterface* HostToRemove = WeaponReticleHost.Get();
 	// Release our state before Blueprint Destruct callbacks can re-enter cleanup.
@@ -269,7 +269,7 @@ void ADCRifleIntegrationController::RemoveWeaponReticleHost()
 	if (IsValid(HostToRemove))
 	{
 		HostToRemove->RemoveFromParent();
-		UE_LOG(LogDCRifleIntegration, Log, TEXT("[R7] Reticle host removed."));
+		UE_LOG(LogDCLoadout, Log, TEXT("Reticle host removed."));
 	}
 }
 

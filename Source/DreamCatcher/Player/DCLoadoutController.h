@@ -15,19 +15,19 @@ class UDCPawnExtensionComponent;
 
 /** Production Inventory/QuickBar loadout owner. Gameplay remains in Lyra assets. */
 UCLASS()
-class DREAMCATCHER_API ADCRifleIntegrationController : public ADreamCatcherPlayerController
+class DREAMCATCHER_API ADCLoadoutController : public ADreamCatcherPlayerController
 {
 	GENERATED_BODY()
 public:
-	ADCRifleIntegrationController(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
+	ADCLoadoutController(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
 
 	virtual void PlayerTick(float DeltaTime) override;
 
 	UFUNCTION(BlueprintCallable, Category="Loadout")
-	void EquipIntegrationRifle();
+	void EquipLoadout();
 
 	UFUNCTION(BlueprintCallable, Category="Loadout")
-	void ClearIntegrationRifle();
+	void ClearLoadout();
 
 protected:
 	virtual void OnPossess(APawn* InPawn) override;

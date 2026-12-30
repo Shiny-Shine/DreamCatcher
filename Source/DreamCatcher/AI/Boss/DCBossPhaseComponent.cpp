@@ -49,7 +49,7 @@ void UDCBossPhaseComponent::InitializeBoss()
 
 void UDCBossPhaseComponent::FailSetup(const TCHAR* Reason)
 {
-	UE_LOG(LogDreamCatcher, Error, TEXT("[R12] Boss initialization failed: %s"), Reason);
+	UE_LOG(LogDreamCatcher, Error, TEXT("Boss initialization failed: %s"), Reason);
 	ShutdownBoss();
 	if (ADCStageRunGameMode* Mode = GetWorld()->GetAuthGameMode<ADCStageRunGameMode>())
 	{
@@ -81,14 +81,19 @@ void UDCBossPhaseComponent::UpdateCombat()
 	if (!IsValid(Target)) { return; }
 	const FRotator Facing = (Target->GetActorLocation() - B->GetActorLocation()).Rotation();
 	B->SetActorRotation(FRotator(0, Facing.Yaw, 0));
-	FGameplayAbilitySpec* Spec = bGroundNext ? ASC->FindAbilitySpecFromClass(B->GetGroundAbilityClass())
-		: ASC->FindAbilitySpecFromClass(B->GetLineAbilityClass());
-	if (!Spec) { FailSetup(TEXT("granted pattern was removed during combat")); return; }
-	const FGameplayAbilitySpecHandle Handle = Spec->Handle;
-	const bool bStarted = bGroundNext ? B->TryStartGroundStrike(Target) : B->TryStartRangedAttack(Target);
-	if (State != EDCBossRunState::Fighting) { return; }
-	if (bStarted) { ActivePattern = Handle; bGroundNext = !bGroundNext; }
-	else { NextAttackAt = Now + .25; }
+	// Patterns alternate, but one that cannot start gives its turn to the other. The line shot needs
+	// a clear view, so retrying only that pattern would leave the boss idle while the player hides.
+	for (const bool bGround : { bGroundNext, !bGroundNext })
+	{
+		FGameplayAbilitySpec* Spec = ASC->FindAbilitySpecFromClass(bGround
+			? TSubclassOf<UGameplayAbility>(B->GetGroundAbilityClass()) : TSubclassOf<UGameplayAbility>(B->GetLineAbilityClass()));
+		if (!Spec) { FailSetup(TEXT("granted pattern was removed during combat")); return; }
+		const FGameplayAbilitySpecHandle Handle = Spec->Handle;
+		const bool bStarted = bGround ? B->TryStartGroundStrike(Target) : B->TryStartRangedAttack(Target);
+		if (State != EDCBossRunState::Fighting) { return; }
+		if (bStarted) { ActivePattern = Handle; bGroundNext = !bGround; return; }
+	}
+	NextAttackAt = Now + .25;
 }
 
 void UDCBossPhaseComponent::HealthChanged(UDCLyraHealthComponent*, float, float, AActor*)

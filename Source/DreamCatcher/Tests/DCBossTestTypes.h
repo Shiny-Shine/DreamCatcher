@@ -17,6 +17,13 @@ public:
 	UDCR12DataFixture();
 };
 UCLASS(NotBlueprintable, Transient, HideDropDown)
+class UDCR12QuickDataFixture : public UDCBossData
+{
+	GENERATED_BODY()
+public:
+	UDCR12QuickDataFixture();
+};
+UCLASS(NotBlueprintable, Transient, HideDropDown)
 class UDCR12LineFixture : public UDCGameplayAbility_BossLineShot
 {
 	GENERATED_BODY()
@@ -43,6 +50,13 @@ class ADCR12BossFixture : public ADCBossCharacter
 	GENERATED_BODY()
 public:
 	ADCR12BossFixture();
+};
+UCLASS(NotBlueprintable, Transient, HideDropDown)
+class ADCR12QuickBossFixture : public ADCR12BossFixture
+{
+	GENERATED_BODY()
+public:
+	ADCR12QuickBossFixture();
 };
 UCLASS(NotBlueprintable, Transient, HideDropDown)
 class ADCR12SpawnerFixture : public ADCR10SpawnerFixture

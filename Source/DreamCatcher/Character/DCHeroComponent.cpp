@@ -165,7 +165,7 @@ bool UDCHeroComponent::CanChangeInitState(UGameFrameworkComponentManager* Manage
 void UDCHeroComponent::HandleChangeInitState(UGameFrameworkComponentManager* Manager, FGameplayTag CurrentState,
                                              FGameplayTag DesiredState)
 {
-	UE_LOG(LogDC, Log, TEXT("[R2-2] Hero [%s] InitState=%s"), *GetNameSafe(GetOwner()), *DesiredState.ToString());
+	UE_LOG(LogDC, Log, TEXT("Hero [%s] InitState=%s"), *GetNameSafe(GetOwner()), *DesiredState.ToString());
 
 	if (CurrentState == DCGameplayTags::InitState_DataAvailable && DesiredState ==
 		DCGameplayTags::InitState_DataInitialized)
@@ -786,7 +786,7 @@ void UDCHeroComponent::BindOriginalADSInput()
 	}
 	bIgnoreAimUntilRelease = IsAimKeyDown();
 	AimSuppressionFrame = GFrameCounter;
-	UE_LOG(LogDC, Log, TEXT("[R4-3] Original ADS input routing bound on [%s]."), *GetNameSafe(Pawn));
+	UE_LOG(LogDC, Log, TEXT("Original ADS input routing bound on [%s]."), *GetNameSafe(Pawn));
 }
 
 void UDCHeroComponent::UnbindOriginalADSInput()
@@ -836,7 +836,7 @@ void UDCHeroComponent::ResetOriginalADSGesture()
 	RoutedADSTag = FGameplayTag();
 	if (bHadRequest)
 	{
-		UE_LOG(LogDC, Log, TEXT("[R4-3] ADS gesture reset. IgnoreUntilRelease=%d."), bIgnoreAimUntilRelease);
+		UE_LOG(LogDC, Log, TEXT("ADS gesture reset. IgnoreUntilRelease=%d."), bIgnoreAimUntilRelease);
 	}
 }
 
@@ -899,7 +899,7 @@ bool UDCHeroComponent::RequestOriginalADS(const FGameplayTag& InputTag)
 		Ability->GetActivationPolicy() != EDCAbilityActivationPolicy::OnInputTriggered ||
 		Ability->GetNetExecutionPolicy() != EGameplayAbilityNetExecutionPolicy::LocalPredicted)
 	{
-		UE_LOG(LogDC, Warning, TEXT("[R4-3] ADS request rejected for [%s]: expected one inactive OnInputTriggered, LocalPredicted grant (found %d)."),
+		UE_LOG(LogDC, Warning, TEXT("ADS request rejected for [%s]: expected one inactive OnInputTriggered, LocalPredicted grant (found %d)."),
 			*InputTag.ToString(), MatchCount);
 		return false;
 	}
@@ -911,7 +911,7 @@ bool UDCHeroComponent::RequestOriginalADS(const FGameplayTag& InputTag)
 	ASC->AbilityInputTagPressed(InputTag);
 	ADSRequestFrame = GFrameCounter;
 	ADSActivationCheckTimerHandle = GetWorld()->GetTimerManager().SetTimerForNextTick(this, &ThisClass::CheckOriginalADSActivation);
-	UE_LOG(LogDC, Log, TEXT("[R4-3] ADS press queued: [%s]."), *InputTag.ToString());
+	UE_LOG(LogDC, Log, TEXT("ADS press queued: [%s]."), *InputTag.ToString());
 	return true;
 }
 
@@ -939,13 +939,13 @@ void UDCHeroComponent::CheckOriginalADSActivation()
 	if (!Spec || !Spec->IsActive())
 	{
 		// TryActivateAbility has early exits without AbilityFailedCallbacks (e.g. a removed grant).
-		UE_LOG(LogDC, Warning, TEXT("[R4-3] ADS request did not activate: [%s]. Clearing pending input."), *RoutedADSTag.ToString());
+		UE_LOG(LogDC, Warning, TEXT("ADS request did not activate: [%s]. Clearing pending input."), *RoutedADSTag.ToString());
 		ASC->ClearAbilityInputForHandle(RoutedADSHandle);
 		ResetOriginalADSGesture();
 	}
 	else
 	{
-		UE_LOG(LogDC, Log, TEXT("[R4-3] ADS active confirmed: [%s]."), *RoutedADSTag.ToString());
+		UE_LOG(LogDC, Log, TEXT("ADS active confirmed: [%s]."), *RoutedADSTag.ToString());
 	}
 }
 
@@ -962,7 +962,7 @@ void UDCHeroComponent::ReleaseOriginalADS()
 	if (Spec && Spec->IsActive())
 	{
 		ASC->AbilityInputTagReleased(RoutedADSTag);
-		UE_LOG(LogDC, Log, TEXT("[R4-3] ADS release queued: [%s]."), *RoutedADSTag.ToString());
+		UE_LOG(LogDC, Log, TEXT("ADS release queued: [%s]."), *RoutedADSTag.ToString());
 	}
 	else if (RoutedADSHandle.IsValid())
 	{
@@ -981,7 +981,7 @@ void UDCHeroComponent::HandleOriginalADSEnded(const FAbilityEndedData& EndedData
 {
 	if (RoutedADSHandle.IsValid() && EndedData.AbilitySpecHandle == RoutedADSHandle)
 	{
-		UE_LOG(LogDC, Log, TEXT("[R4-3] ADS ended: [%s], Cancelled=%d."), *RoutedADSTag.ToString(), EndedData.bWasCancelled);
+		UE_LOG(LogDC, Log, TEXT("ADS ended: [%s], Cancelled=%d."), *RoutedADSTag.ToString(), EndedData.bWasCancelled);
 		DeferADSInputCleanup(RoutedADSHandle);
 		ResetOriginalADSGesture();
 	}
@@ -994,7 +994,7 @@ void UDCHeroComponent::HandleOriginalADSFailed(const UGameplayAbility* Ability, 
 	// Failure callbacks can carry the CDO, not an instance with a current spec handle.
 	if (Ability && Spec && Spec->Ability && !Spec->IsActive() && Spec->Ability->GetClass() == Ability->GetClass())
 	{
-		UE_LOG(LogDC, Warning, TEXT("[R4-3] ADS activation failed: [%s], Reasons=[%s]."),
+		UE_LOG(LogDC, Warning, TEXT("ADS activation failed: [%s], Reasons=[%s]."),
 			*RoutedADSTag.ToString(), *FailureTags.ToStringSimple());
 		DeferADSInputCleanup(RoutedADSHandle);
 		ResetOriginalADSGesture();
