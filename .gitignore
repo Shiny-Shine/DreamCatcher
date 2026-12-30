@@ -33,9 +33,15 @@ SourceArt/**/*.tga
 # 디자이너가 pull만 해도 C++ 클래스가 보이게,
 # 프로젝트/플러그인 Win64 Editor 바이너리는 다시 추적
 !Binaries/
+# 게임 실행 파일은 100MB가 넘으므로 에디터 DLL과 목록 파일만 추적
 Binaries/Win64/**
+!Binaries/Win64/UnrealEditor*.dll
+!Binaries/Win64/UnrealEditor.modules
+!Binaries/Win64/*Editor.target
+Binaries/**/*.patch_*
 !Plugins/**/Binaries/
 !Plugins/**/Binaries/Win64/**
+Plugins/**/Binaries/**/*.patch_*
 
 # ===== 선택 사항 =====
 # 디버그 심볼은 용량이 커서 디자이너에게 불필요하면 다시 무시
