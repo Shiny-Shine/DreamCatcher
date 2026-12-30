@@ -416,7 +416,7 @@ if __name__ == '__main__':
                 '/Game/DreamCatcher/Maps/Story/Level_' + ('1' if case == 'chain' else '2'),
                 '-unattended', '-SCCProvider=None', '-RenderOffscreen', '-NoSplash', '-NoAutoSave', '-NoSaveConfig',
                 '-DCProgressionProbe=' + run + '_' + case, '-DCProgressionCase=' + case,
-                '-ExecutePythonScript=' + str(Path(__file__).resolve()),
+                '-ExecutePythonScript=' + Path(__file__).resolve().as_posix(),
                 '-ExecCmds=t.MaxFPS 60,Automation RunTests Project.Maps.PIE', '-TestExit=Automation Test Queue Empty',
                 '-ini:Engine:[/Script/Engine.AutomationTestSettings]:PIETestDuration=' + ('180' if case == 'chain' else '60'),
                 '-ReportExportPath=' + str(directory / 'Automation'), '-GameUserSettingsINI=' + str(directory / 'GameUserSettings.ini'),
