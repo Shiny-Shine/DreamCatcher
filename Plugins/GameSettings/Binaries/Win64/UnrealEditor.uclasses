@@ -1,0 +1,52 @@
+{
+  "BuildId": "61469031",
+  "Modules": {
+    "GameSettings": {
+      "Classes": [
+        "GameResponsivePanel",
+        "GameResponsivePanelSlot",
+        "GameSetting",
+        "GameSettingAction",
+        "GameSettingActionInterface",
+        "GameSettingCollection",
+        "GameSettingCollectionPage",
+        "GameSettingDetailExtension",
+        "GameSettingDetailView",
+        "GameSettingListEntryBase",
+        "GameSettingListEntrySetting_Action",
+        "GameSettingListEntrySetting_Discrete",
+        "GameSettingListEntrySetting_Navigation",
+        "GameSettingListEntrySetting_Scalar",
+        "GameSettingListEntry_Setting",
+        "GameSettingListView",
+        "GameSettingPanel",
+        "GameSettingPressAnyKey",
+        "GameSettingRegistry",
+        "GameSettingRotator",
+        "GameSettingScreen",
+        "GameSettingValue",
+        "GameSettingValueDiscrete",
+        "GameSettingValueDiscreteDynamic",
+        "GameSettingValueDiscreteDynamic_Bool",
+        "GameSettingValueDiscreteDynamic_Color",
+        "GameSettingValueDiscreteDynamic_Enum",
+        "GameSettingValueDiscreteDynamic_Number",
+        "GameSettingValueDiscreteDynamic_Vector2D",
+        "GameSettingValueScalar",
+        "GameSettingValueScalarDynamic",
+        "GameSettingVisualData",
+        "KeyAlreadyBoundWarning"
+      ],
+      "Structs": [
+        "GameSettingClassExtensions",
+        "GameSettingFilterState",
+        "GameSettingNameExtensions"
+      ],
+      "Enums": [],
+      "Delegates": [
+        "GameSettingPanel:OnExecuteNamedActionBP__DelegateSignature"
+      ],
+      "ScriptNames": {}
+    }
+  }
+}

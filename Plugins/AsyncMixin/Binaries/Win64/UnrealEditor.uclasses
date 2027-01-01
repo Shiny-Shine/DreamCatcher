@@ -1,0 +1,12 @@
+{
+  "BuildId": "61469031",
+  "Modules": {
+    "AsyncMixin": {
+      "Classes": [],
+      "Structs": [],
+      "Enums": [],
+      "Delegates": [],
+      "ScriptNames": {}
+    }
+  }
+}

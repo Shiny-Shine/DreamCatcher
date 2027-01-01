@@ -1,0 +1,39 @@
+{
+  "BuildId": "61469031",
+  "Modules": {
+    "CommonGame": {
+      "Classes": [
+        "AsyncAction_CreateWidgetAsync",
+        "AsyncAction_PushContentToLayerForPlayer",
+        "AsyncAction_ShowConfirmation",
+        "CommonGameDialog",
+        "CommonGameDialogDescriptor",
+        "CommonGameInstance",
+        "CommonLocalPlayer",
+        "CommonMessagingSubsystem",
+        "CommonPlayerController",
+        "CommonPlayerInputKey",
+        "CommonUIExtensions",
+        "GameUIManagerSubsystem",
+        "GameUIPolicy",
+        "PrimaryGameLayout"
+      ],
+      "Structs": [
+        "ConfirmationDialogAction",
+        "MeasuredText",
+        "RootViewportLayoutInfo"
+      ],
+      "Enums": [
+        "ECommonKeybindForcedHoldStatus",
+        "ECommonMessagingResult",
+        "ELocalMultiplayerInteractionMode"
+      ],
+      "Delegates": [
+        "CommonMessagingResultMCDelegate__DelegateSignature",
+        "CreateWidgetAsyncDelegate__DelegateSignature",
+        "PushContentToLayerForPlayerAsyncDelegate__DelegateSignature"
+      ],
+      "ScriptNames": {}
+    }
+  }
+}

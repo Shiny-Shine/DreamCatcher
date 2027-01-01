@@ -1,0 +1,28 @@
+{
+  "BuildId": "61469031",
+  "Modules": {
+    "UIExtension": {
+      "Classes": [
+        "UIExtensionHandleFunctions",
+        "UIExtensionPointHandleFunctions",
+        "UIExtensionPointWidget",
+        "UIExtensionSubsystem"
+      ],
+      "Structs": [
+        "UIExtensionHandle",
+        "UIExtensionPointHandle",
+        "UIExtensionRequest"
+      ],
+      "Enums": [
+        "EUIExtensionAction",
+        "EUIExtensionPointMatch"
+      ],
+      "Delegates": [
+        "ExtendExtensionPointDynamicDelegate__DelegateSignature",
+        "UIExtensionPointWidget:OnConfigureWidgetForData__DelegateSignature",
+        "UIExtensionPointWidget:OnGetWidgetClassForData__DelegateSignature"
+      ],
+      "ScriptNames": {}
+    }
+  }
+}

@@ -81,7 +81,7 @@ Dream Catcher는 짧고 밀도 높은 전투 한 판 안에 캐릭터의 매력,
 
 ## 기술 스택
 
-- Unreal Engine 5.8 · C++ · Blueprint
+- Unreal Engine 5.9 · C++ · Blueprint
 - Gameplay Ability System, Enhanced Input, CommonUI / CommonGame, Game Features · Modular Gameplay
 - Niagara, MetaSounds, UMG
 

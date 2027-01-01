@@ -1,0 +1,24 @@
+{
+  "BuildId": "61469031",
+  "Modules": {
+    "GameSubtitles": {
+      "Classes": [
+        "MediaSubtitlesPlayer",
+        "SubtitleDisplay",
+        "SubtitleDisplayOptions",
+        "SubtitleDisplaySubsystem"
+      ],
+      "Structs": [
+        "SubtitleFormat"
+      ],
+      "Enums": [
+        "ESubtitleDisplayBackgroundOpacity",
+        "ESubtitleDisplayTextBorder",
+        "ESubtitleDisplayTextColor",
+        "ESubtitleDisplayTextSize"
+      ],
+      "Delegates": [],
+      "ScriptNames": {}
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "BuildId": "61469031",
+  "Modules": {
+    "GameplayMessageNodes": {
+      "Classes": [
+        "K2Node_AsyncAction_ListenForGameplayMessages"
+      ],
+      "Structs": [],
+      "Enums": [],
+      "Delegates": [],
+      "ScriptNames": {}
+    },
+    "GameplayMessageRuntime": {
+      "Classes": [
+        "AsyncAction_ListenForGameplayMessage",
+        "GameplayMessageSubsystem"
+      ],
+      "Structs": [
+        "GameplayMessageListenerData",
+        "GameplayMessageListenerHandle"
+      ],
+      "Enums": [
+        "EGameplayMessageMatch"
+      ],
+      "Delegates": [
+        "AsyncGameplayMessageDelegate__DelegateSignature"
+      ],
+      "ScriptNames": {}
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "BuildId": "61469031",
+  "Modules": {
+    "ModularGameplayActors": {
+      "Classes": [
+        "ModularAIController",
+        "ModularCharacter",
+        "ModularGameMode",
+        "ModularGameModeBase",
+        "ModularGameState",
+        "ModularGameStateBase",
+        "ModularPawn",
+        "ModularPlayerController",
+        "ModularPlayerState"
+      ],
+      "Structs": [],
+      "Enums": [],
+      "Delegates": [],
+      "ScriptNames": {}
+    }
+  }
+}
