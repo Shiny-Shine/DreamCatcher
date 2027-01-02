@@ -37,6 +37,7 @@ SourceArt/**/*.tga
 Binaries/Win64/**
 !Binaries/Win64/UnrealEditor*.dll
 !Binaries/Win64/UnrealEditor.modules
+!Binaries/Win64/UnrealEditor.uclasses
 !Binaries/Win64/*Editor.target
 Binaries/**/*.patch_*
 !Plugins/**/Binaries/

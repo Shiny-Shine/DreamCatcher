@@ -1,0 +1,43 @@
+{
+  "BuildId": "61469031",
+  "Modules": {
+    "CommonUser": {
+      "Classes": [
+        "AsyncAction_CommonUserInitialize",
+        "CommonSessionSubsystem",
+        "CommonSession_HostSessionRequest",
+        "CommonSession_SearchResult",
+        "CommonSession_SearchSessionRequest",
+        "CommonUserBasicPresence",
+        "CommonUserInfo",
+        "CommonUserSubsystem"
+      ],
+      "Structs": [
+        "CommonUserInitializeParams",
+        "OnlineResultInformation"
+      ],
+      "Enums": [
+        "ECommonSessionInformationState",
+        "ECommonSessionOnlineMode",
+        "ECommonUserAvailability",
+        "ECommonUserInitializationState",
+        "ECommonUserOnlineContext",
+        "ECommonUserPrivilege",
+        "ECommonUserPrivilegeResult"
+      ],
+      "Delegates": [
+        "CommonSessionOnCreateSessionComplete_Dynamic__DelegateSignature",
+        "CommonSessionOnDestroySessionRequested_Dynamic__DelegateSignature",
+        "CommonSessionOnJoinSessionComplete_Dynamic__DelegateSignature",
+        "CommonSessionOnSessionInformationChanged_Dynamic__DelegateSignature",
+        "CommonSessionOnUserRequestedSession_Dynamic__DelegateSignature",
+        "CommonSession_FindSessionsFinishedDynamic__DelegateSignature",
+        "CommonUserAvailabilityChangedDelegate__DelegateSignature",
+        "CommonUserHandleSystemMessageDelegate__DelegateSignature",
+        "CommonUserOnInitializeCompleteMulticast__DelegateSignature",
+        "CommonUserOnInitializeComplete__DelegateSignature"
+      ],
+      "ScriptNames": {}
+    }
+  }
+}

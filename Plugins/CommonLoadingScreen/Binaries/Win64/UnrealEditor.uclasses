@@ -1,0 +1,17 @@
+{
+  "BuildId": "61469031",
+  "Modules": {
+    "CommonLoadingScreen": {
+      "Classes": [
+        "CommonLoadingScreenSettings",
+        "LoadingProcessInterface",
+        "LoadingProcessTask",
+        "LoadingScreenManager"
+      ],
+      "Structs": [],
+      "Enums": [],
+      "Delegates": [],
+      "ScriptNames": {}
+    }
+  }
+}
