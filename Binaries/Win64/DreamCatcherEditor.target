@@ -2,7 +2,7 @@
 	"TargetName": "DreamCatcherEditor",
 	"Platform": "Win64",
 	"Configuration": "Development",
-	"BuildSettingsVersion": "V7",
+	"BuildSettingsVersion": "V8",
 	"TargetBuildEnvironment": "Shared",
 	"TargetType": "Editor",
 	"IsTestTarget": false,
@@ -4981,6 +4981,18 @@
 		},
 		{
 			"Path": "$(EngineDir)/Plugins/IoStoreInsights/Binaries/Win64/UnrealEditor.modules",
+			"Type": "RequiredResource"
+		},
+		{
+			"Path": "$(EngineDir)/Plugins/Marketplace/Blueprin9c3e330ac8f4V2/Binaries/Win64/UnrealEditor-BlueprintArrange.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(EngineDir)/Plugins/Marketplace/Blueprin9c3e330ac8f4V2/Binaries/Win64/UnrealEditor-BlueprintArrange.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(EngineDir)/Plugins/Marketplace/Blueprin9c3e330ac8f4V2/Binaries/Win64/UnrealEditor.modules",
 			"Type": "RequiredResource"
 		},
 		{
@@ -17326,6 +17338,10 @@
 			"Type": "UFS"
 		},
 		{
+			"Path": "$(EngineDir)/Plugins/Marketplace/Blueprin9c3e330ac8f4V2/BlueprintArrange.uplugin",
+			"Type": "UFS"
+		},
+		{
 			"Path": "$(EngineDir)/Plugins/MassInsights/MassInsights.uplugin",
 			"Type": "UFS"
 		},
@@ -17871,6 +17887,7 @@
 		"BaseMaterial",
 		"BlendSpaceMotionAnalysis",
 		"BlendStack",
+		"BlueprintArrange",
 		"BlueprintHeaderView",
 		"BlueprintMaterialTextureNodes",
 		"BlueprintToolsets",
