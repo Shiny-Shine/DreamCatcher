@@ -10,14 +10,14 @@
     <Platform Name="Win64-arm64ec" />
   </Configurations>
   <Folder Name="/Engine/">
-    <Project Path="Intermediate/ProjectFiles/UE5.vcxproj" Id="9322bf71-fc88-31f8-ac30-af78475aed85">
+    <Project Path="Intermediate/ProjectFiles/UE5.vcxproj" Id="5c1d4c44-af54-3a94-8464-8b5162bad680">
       <BuildType Project="BuiltWithUnrealBuildTool" />
       <Platform Project="Win64" />
       <Build Project="false" />
     </Project>
   </Folder>
   <Folder Name="/Games/">
-    <Project Path="Intermediate/ProjectFiles/DreamCatcher.vcxproj" Id="e3d4f0fc-9afa-3922-8b38-b15337f196fb">
+    <Project Path="Intermediate/ProjectFiles/DreamCatcher.vcxproj" Id="6a6c23ea-c1fa-3ae9-81e0-df2d6a76bd85">
       <BuildType Solution="DebugGame Editor|Win64" Project="DebugGame_Editor" />
       <BuildType Solution="DebugGame Editor|Win64-arm64" Project="Win64_arm64_DebugGame_Editor" />
       <BuildType Solution="DebugGame Editor|Win64-arm64ec" Project="Win64_arm64ec_DebugGame_Editor" />
@@ -207,6 +207,9 @@
     </Project>
   </Folder>
   <Folder Name="/Rules/">
+    <Project Path="../../UE_5.9/Engine/Intermediate/Build/BuildRulesProjects/MarketplaceRules/MarketplaceRules.csproj">
+      <BuildType Project="Development" />
+    </Project>
     <Project Path="../../UE_5.9/Engine/Intermediate/Build/BuildRulesProjects/UE5ProgramRules/UE5ProgramRules.csproj">
       <BuildType Project="Development" />
     </Project>
